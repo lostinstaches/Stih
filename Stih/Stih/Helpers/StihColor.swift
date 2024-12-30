@@ -19,7 +19,11 @@ public struct StihColor {
 }
 
 extension StihColor {
-//  public static var vibrantScarlet: Color {
-//    StihColor("VibrantScarlet").color
-//  }
+  public static var tomato: Color {
+    StihColor("Tomato").color
+  }
+  
+  public static var taupeGray: Color {
+    StihColor("TaupeGray").color
+  }
 }
