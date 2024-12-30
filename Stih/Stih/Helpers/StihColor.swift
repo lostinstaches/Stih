@@ -1,0 +1,25 @@
+//
+//  StihColor.swift
+//  Stih
+//
+//  Created by Igor Katselenbogen on 21/12/24.
+//
+
+import SwiftUI
+
+/// This structure initializes a SwiftUI `Color` using a color name.
+public struct StihColor {
+  /// The SwiftUI color instance.
+  public let color: Color
+
+  /// Public initializer
+  public init(_ name: String) {
+    self.color = Color(name)
+  }
+}
+
+extension StihColor {
+//  public static var vibrantScarlet: Color {
+//    StihColor("VibrantScarlet").color
+//  }
+}
