@@ -5,12 +5,14 @@
 //  Created by Igor Katselenbogen on 29/12/24.
 //
 
+// MARK: - Mock Data Model
 
 import ComposableArchitecture
 import SwiftUI
 
 public struct LibraryView: View {
   @Bindable var store: StoreOf<LibraryFeature>
+  @Environment(\.safeAreaInsets) private var safeAreaInsets
   
   public init(store: StoreOf<LibraryFeature>) {
     self.store = store
@@ -18,25 +20,63 @@ public struct LibraryView: View {
   
   public var body: some View {
     ZStack {
-      Color.black
+      Color.white
       
-      Button(action: { self.store.send(.didTapCreate) }) {
-        HStack(alignment: .center, spacing: 8) {
-          Image(systemName: "hand.raised.fill")
-          Text("Add the project")
-            .fontWeight(.semibold)
+      VStack(spacing: 16) {
+        FixedHeightSpacer(self.safeAreaInsets.top + 20)
+        
+        VStack(spacing: 8) {
+          Text("Stih")
+            .font(.system(size: 48, weight: .bold))
+            .foregroundColor(.black)
+          
+          Text("Enjoy the world, enjoy the poems!")
+            .font(.system(size: 16))
+            .foregroundColor(.black)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal)
         }
-        .frame(width: 343, alignment: .center)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(Color(red: 0, green: 0.46, blue: 1))
-        .cornerRadius(100)
+        .frame(maxWidth: .infinity)
+        .frame(height: UIScreen.main.bounds.height * 0.2)
+        .cornerRadius(12)
         .overlay(
-          RoundedRectangle(cornerRadius: 100)
-            .inset(by: 0.5)
-            .stroke(Color.black.opacity(0.15), lineWidth: 1)
+          RoundedRectangle(cornerRadius: 12)
+            .stroke(Color.black, lineWidth: 3)
         )
-        .foregroundColor(.white)
+        .padding(.horizontal)
+        .padding(.top, 16)
+        
+        Button(action: { self.store.send(.didTapCreate)} ) {
+          HStack {
+            Image(systemName: "plus")
+            Text("Add New Poem")
+              .font(.system(size: 16, weight: .semibold))
+          }
+          .foregroundColor(.white)
+          .padding()
+          .frame(maxWidth: .infinity)
+          .background(StihColor.tomato)
+          .cornerRadius(8)
+        }
+        .padding(.horizontal)
+        .padding(.top, 16)
+        
+        ScrollView {
+          LazyVGrid(columns: [
+            GridItem(.fixed((UIScreen.main.bounds.width - 48) / 2), spacing: 16),
+            GridItem(.fixed((UIScreen.main.bounds.width - 48) / 2), spacing: 16),
+          ], spacing: 16
+          ) {
+            ForEach(self.store.poems, id: \.id) { poem in
+              PoemCell(poem: poem)
+                .contentShape(Rectangle())
+                .onTapGesture { self.store.send(.didTapOnPoem(poem.id)) }
+            }
+          }
+          .padding()
+        }
+        
+        Spacer(minLength: 0)
       }
     }
     .ignoresSafeArea()
@@ -44,5 +84,28 @@ public struct LibraryView: View {
       StudioView(store: store)
         .navigationBarBackButtonHidden(true)
     }
+  }
+}
+
+// MARK: - Poem Cell
+
+struct PoemCell: View {
+  private let poem: Poem
+  
+  init(poem: Poem) {
+    self.poem = poem
+  }
+  
+  var body: some View {
+    VStack {
+      Text(poem.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Untitled")
+        .font(.system(size: 16, weight: .medium))
+        .foregroundColor(.black)
+        .multilineTextAlignment(.center)
+        .padding(8)
+    }
+    .frame(width: (UIScreen.main.bounds.width - 48) / 2, height: (UIScreen.main.bounds.width - 48) / 2)
+    .background(Color(white: 0.95))
+    .cornerRadius(12)
   }
 }

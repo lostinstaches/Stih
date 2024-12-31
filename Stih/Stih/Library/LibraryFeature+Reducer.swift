@@ -17,16 +17,19 @@ public struct LibraryFeature {
   @ObservableState
   public struct State: Equatable {
     @Presents var destination: LibraryFeature.Destination.State?
+    var poems: [Poem]
     
-    public init() {}
+    public init() {
+      self.poems = .mock
+    }
   }
   
   // MARK: - Action
   
   public enum Action: Equatable {
     case destination(PresentationAction<LibraryFeature.Destination.Action>)
-    // Placeholder for now
     case didTapCreate
+    case didTapOnPoem(Poem.ID)
   }
   
   // MARK: - Destinations
@@ -41,6 +44,10 @@ public struct LibraryFeature {
   public var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
+      case .didTapOnPoem(let poemId):
+        #warning("TODO: Connect to Serejas part")
+        return .none
+        
       case .didTapCreate:
         state.destination = .studio(StudioFeature.State())
         return .none
