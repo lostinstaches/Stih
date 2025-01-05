@@ -16,7 +16,6 @@ public struct LibraryFeature {
   
   @ObservableState
   public struct State: Equatable {
-    @Presents var destination: LibraryFeature.Destination.State?
     var poems: [Poem]
     
     public init() {
@@ -27,16 +26,8 @@ public struct LibraryFeature {
   // MARK: - Action
   
   public enum Action: Equatable {
-    case destination(PresentationAction<LibraryFeature.Destination.Action>)
     case didTapCreate
     case didTapOnPoem(Poem.ID)
-  }
-  
-  // MARK: - Destinations
-
-  @Reducer(state: .equatable, action: .equatable)
-  public enum Destination {
-    case studio(StudioFeature)
   }
   
   // MARK: - Reducer Composition
@@ -44,23 +35,14 @@ public struct LibraryFeature {
   public var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
+      // Navigational matters happen in HOR
       case .didTapOnPoem(let poemId):
-        #warning("TODO: Connect to Serejas part")
         return .none
         
+      // Navigational matters happen in HOR
       case .didTapCreate:
-        state.destination = .studio(StudioFeature.State())
-        return .none
-        
-      case .destination(.presented):
-        return .none
-        
-      case .destination(.dismiss):
         return .none
       }
-    }
-    .ifLet(\.$destination, action: \.destination) {
-      Destination.body
     }
   }
 }
