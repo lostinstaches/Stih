@@ -80,10 +80,6 @@ public struct LibraryView: View {
       }
     }
     .ignoresSafeArea()
-    .navigationDestination(item: self.$store.scope(state: \.destination?.studio, action: \.destination.studio)) { store in
-      StudioView(store: store)
-        .navigationBarBackButtonHidden(true)
-    }
   }
 }
 
