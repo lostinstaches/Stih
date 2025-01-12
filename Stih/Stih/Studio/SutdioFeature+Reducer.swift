@@ -19,6 +19,7 @@ public struct StudioFeature {
     var poemTitle: String
     var poemText: String
     var focusedField: Field?
+    @Shared(.poems) var poems
     
     enum Field: String, Hashable {
       case poemTitle
@@ -38,6 +39,7 @@ public struct StudioFeature {
     case didTapBack
     case didTapSaveAndReturn
     case didTapSaveAndStart
+    case didTapOutsideInput
   }
   
   // MARK: - Reducer Composition
@@ -50,9 +52,15 @@ public struct StudioFeature {
         return .none
         
       case .didTapSaveAndReturn:
+        state.poems.append(.init(title: state.poemTitle, poemText: state.poemText))
         return .none
         
       case .didTapSaveAndStart:
+        state.poems.append(.init(title: state.poemTitle, poemText: state.poemText))
+        return .none
+        
+      case .didTapOutsideInput:
+        state.focusedField = nil
         return .none
         
       case .binding(\.poemTitle):
