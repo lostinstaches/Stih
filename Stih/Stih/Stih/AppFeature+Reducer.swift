@@ -13,12 +13,14 @@ public struct AppFeature {
   @Reducer(state: .equatable)
   public enum Path {
     case studio(StudioFeature)
+    case chamber(ChamberFeature)
   }
   
   @ObservableState
   public struct State: Equatable {
     var root: RootFeature.State
     var path: StackState<Path.State>
+    @SharedReader(.poems) var poems
     
     public init() {
       self.root = .library(LibraryFeature.State())
@@ -43,7 +45,8 @@ public struct AppFeature {
           return .none
           
         case .root(.library(.didTapOnPoem(let poemId))):
-          // state.path.append(#CHAMBER)
+          guard let poem = state.poems.first(where: { $0.id == poemId }) else { return .none }
+          state.path.append(.chamber(ChamberFeature.State(poem: poem)))
           return .none
           
         case .root(.library):
@@ -53,13 +56,17 @@ public struct AppFeature {
           state.path.pop(from: elementId)
           return .none
           
-          
         case .path(.element(id: let elementId, action: .studio(.didTapSaveAndReturn))):
           state.path.pop(from: elementId)
           return .none
           
         case .path(.element(id: _, action: .studio(.didTapSaveAndStart))):
-          // state.path.append(#CHAMBER)
+          guard let poem = state.poems.last else { return .none }
+          state.path.append(.chamber(ChamberFeature.State(poem: poem)))
+          return .none
+          
+        case .path(.element(id: _, action: .chamber(.didTapBack))):
+          state.path.removeAll()
           return .none
           
         case .path:

@@ -33,6 +33,9 @@ public struct AppView: View {
         switch store.case {
         case .studio(let store):
           StudioView(store: store)
+          
+        case .chamber(let store):
+          ChamberView(store: store)
         }
       }
       .toolbar(.hidden)
