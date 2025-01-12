@@ -16,20 +16,54 @@ public struct StudioFeature {
   
   @ObservableState
   public struct State: Equatable {
-    public init() {}
+    var poemTitle: String
+    var poemText: String
+    var focusedField: Field?
+    
+    enum Field: String, Hashable {
+      case poemTitle
+      case poemText
+    }
+    
+    public init() {
+      self.poemTitle = ""
+      self.poemText = ""
+    }
   }
   
   // MARK: - Action
   
-  public enum Action: Equatable {
-    
+  public enum Action: BindableAction, Equatable {
+    case binding(BindingAction<StudioFeature.State>)
+    case didTapBack
+    case didTapSaveAndReturn
+    case didTapSaveAndStart
   }
   
   // MARK: - Reducer Composition
   
   public var body: some ReducerOf<Self> {
+    BindingReducer()
     Reduce { state, action in
-      return .none
+      switch action {
+      case .didTapBack:
+        return .none
+        
+      case .didTapSaveAndReturn:
+        return .none
+        
+      case .didTapSaveAndStart:
+        return .none
+        
+      case .binding(\.poemTitle):
+        return .none
+        
+      case .binding(\.poemText):
+        return .none
+        
+      case .binding:
+        return .none
+      }
     }
   }
 }
