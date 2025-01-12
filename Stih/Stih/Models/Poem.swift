@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct Poem: Equatable, Identifiable {
+public struct Poem: Equatable, Identifiable, Codable {
   public var id: String
   let title: String?
   let poemText: String

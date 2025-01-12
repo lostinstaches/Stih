@@ -16,11 +16,9 @@ public struct LibraryFeature {
   
   @ObservableState
   public struct State: Equatable {
-    var poems: [Poem]
+    @SharedReader(.poems) var poems
     
-    public init() {
-      self.poems = .mock
-    }
+    public init() {}
   }
   
   // MARK: - Action
