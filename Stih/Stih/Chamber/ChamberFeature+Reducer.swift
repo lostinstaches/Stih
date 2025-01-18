@@ -27,7 +27,7 @@ public struct ChamberFeature {
     public init(poem: Poem) {
       self.isPlaying = false
       self.title = poem.title ?? "Untitled"
-      self.lines = poem.poemText.components(separatedBy: "\n")
+      self.lines = poem.poemText.components(separatedBy: "\n").filter { $0 != "" }
     }
   }
   
@@ -88,5 +88,14 @@ public struct ChamberFeature {
         return .none
       }
     }
+  }
+}
+
+extension ChamberFeature.State {
+  var poemFlowVM: PoemFlowVM {
+    .init(
+      lines: self.lines,
+      currentLineIndex: self.currentLineIndex
+    )
   }
 }

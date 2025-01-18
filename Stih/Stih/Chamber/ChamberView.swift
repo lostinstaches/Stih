@@ -39,24 +39,10 @@ public struct ChamberView: View {
         
         FixedHeightSpacer(20)
         
-        ScrollViewReader { proxy in
-          ScrollView(showsIndicators: false) {
-            VStack(spacing: 12) {
-              ForEach(Array(self.store.lines.enumerated()), id: \.offset) { index, line in
-                Text(line)
-                  .font(index == self.store.currentLineIndex ? .title2 : .body)
-                  .foregroundColor(self.color(for: index, current: self.store.currentLineIndex))
-                  .id(index)
-              }
-            }
-            .padding(.horizontal, 8)
-          }
-          .scrollPosition(
-            id: .init(get: { self.store.scrollPosition }, set: { _ in }),
-            anchor: .top
-          )
-        }
-        .background(Color.clear)
+        PoemFlowSwiftUI(
+          model: self.store.poemFlowVM,
+          didTapLine: { print("POC - did line", $0) }
+        )
         
         FixedHeightSpacer(12)
         
@@ -113,5 +99,21 @@ public struct ChamberView: View {
     } else {
       return StihColor.taupeGray
     }
+  }
+}
+
+
+struct PoemFlowSwiftUI: UIViewRepresentable {
+  let model: PoemFlowVM
+  let didTapLine: (Int) -> Void
+  
+  func makeUIView(context: Context) -> PoemFlowView {
+    let view = PoemFlowView()
+    view.didTapLine = self.didTapLine
+    return view
+  }
+  
+  func updateUIView(_ uiView: PoemFlowView, context: Context) {
+    uiView.model = self.model
   }
 }
