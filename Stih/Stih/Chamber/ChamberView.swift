@@ -41,7 +41,7 @@ public struct ChamberView: View {
         
         PoemFlowSwiftUI(
           model: self.store.poemFlowVM,
-          didTapLine: { print("POC - did line", $0) }
+          didTapLine: { self.store.send(.didTapLine($0)) }
         )
         
         FixedHeightSpacer(12)
@@ -58,6 +58,33 @@ public struct ChamberView: View {
               .cornerRadius(22)
           }
           .padding(.leading, 20)
+          
+          FixedWidthSpacer(20)
+          
+          Button {
+            self.store.send(.didTapRestartButton)
+          } label: {
+            Image(systemName: "arrow.counterclockwise")
+              .font(.title)
+              .foregroundColor(.white)
+              .frame(width: 44, height: 44)
+              .background(Color.black)
+              .cornerRadius(22)
+          }
+          
+          FixedWidthSpacer(20)
+          
+          
+          Button {
+            self.store.send(.didTapHideControl)
+          } label: {
+            Image(systemName: self.store.shouldHideSomeWords ? "eye.slash.fill" : "eye.fill")
+              .font(.title)
+              .foregroundColor(.white)
+              .frame(width: 44, height: 44)
+              .background(self.store.shouldHideSomeWords ? StihColor.tomato : .black)
+              .cornerRadius(22)
+          }
           
           Spacer()
           
