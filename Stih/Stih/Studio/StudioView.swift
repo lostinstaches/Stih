@@ -91,6 +91,7 @@ public struct StudioView: View {
             TextEditor(text: self.$store.poemText)
               .font(.system(size: 16))
               .foregroundColor(.black)
+              .frame(height: 200)
               .padding(.all, 16)
               .background(Color.clear)
               .scrollContentBackground(.hidden)
@@ -104,7 +105,7 @@ public struct StudioView: View {
           }
         }
         
-        FixedHeightSpacer(40)
+        Spacer()
         
         Button(action: { self.store.send(.didTapSaveAndStart) }) {
           Text("Save and Start Practicing")
@@ -134,8 +135,8 @@ public struct StudioView: View {
         
         FixedHeightSpacer(self.safeAreaInsets.bottom)
       }
-      
       .padding(.horizontal, 20)
+      .scrollDismissesKeyboard(.interactively)
     }
     .ignoresSafeArea()
     .onTapGesture {
