@@ -85,20 +85,20 @@ public struct StudioView: View {
                 .padding(.vertical, 20)
             }
             
-            TextEditor(text: self.$store.poemText)
-              .font(.system(size: 16))
-              .foregroundColor(.black)
-              .frame(
-                maxHeight: self.store.focusedField == .poemText
-                ? UIScreen.main.bounds.height - keyboardHeight - safeAreaInsets.top - 150
-                : UIScreen.main.bounds.height - 300
-              )
-              .padding(.horizontal, 16)
-              .padding(.vertical, 12)
-              .scrollContentBackground(.hidden)
-              .focused(self.$focusedField, equals: .poemText)
-              .bind(self.$store.focusedField, to: self.$focusedField)
-              .submitLabel(.done)
+            StihTextEditor(
+              text: self.$store.poemText,
+              isFocused: Binding(
+                get: { self.store.focusedField == .poemText },
+                set: { if $0 { self.store.focusedField = .poemText } else { self.store.focusedField = nil } }
+              ),
+              font: .systemFont(ofSize: 16),
+              textColor: .black
+            )
+            .frame(
+              maxHeight: self.store.focusedField == .poemText ?
+              UIScreen.main.bounds.height - keyboardHeight - safeAreaInsets.top - 150 :
+                UIScreen.main.bounds.height - 300
+            )
           }
           .overlay(
             RoundedRectangle(cornerRadius: 8)
@@ -160,6 +160,77 @@ public struct StudioView: View {
     
     NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
       self.keyboardHeight = 0
+    }
+  }
+}
+
+struct StihTextEditor: UIViewRepresentable {
+  @Binding var text: String
+  @Binding var isFocused: Bool
+  let font: UIFont
+  let textColor: UIColor
+  
+  func makeUIView(context: Context) -> UITextView {
+    let textView = UITextView()
+    textView.delegate = context.coordinator
+    textView.font = font
+    textView.textColor = textColor
+    textView.backgroundColor = .clear
+    textView.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
+    textView.isScrollEnabled = true
+    textView.alwaysBounceVertical = true
+    
+    let toolbar = UIToolbar()
+    toolbar.sizeToFit()
+    let flexSpace = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+    let doneButton = UIBarButtonItem(title: "Done", style: .done, target: context.coordinator, action: #selector(Coordinator.doneButtonTapped))
+    toolbar.items = [flexSpace, doneButton]
+    textView.inputAccessoryView = toolbar
+    
+    return textView
+  }
+  
+  func updateUIView(_ uiView: UITextView, context: Context) {
+    if uiView.text != self.text {
+      uiView.text = self.text
+    }
+    
+    if self.isFocused && !uiView.isFirstResponder {
+      uiView.becomeFirstResponder()
+    } else if !self.isFocused && uiView.isFirstResponder {
+      uiView.resignFirstResponder()
+    }
+    
+    if uiView.isFirstResponder {
+      uiView.scrollRangeToVisible(uiView.selectedRange)
+    }
+  }
+  
+  func makeCoordinator() -> Coordinator {
+    Coordinator(self)
+  }
+  
+  class Coordinator: NSObject, UITextViewDelegate {
+    var parent: StihTextEditor
+    
+    init(_ parent: StihTextEditor) {
+      self.parent = parent
+    }
+    
+    func textViewDidChange(_ textView: UITextView) {
+      parent.text = textView.text
+    }
+    
+    func textViewDidBeginEditing(_ textView: UITextView) {
+      parent.isFocused = true
+    }
+    
+    func textViewDidEndEditing(_ textView: UITextView) {
+      parent.isFocused = false
+    }
+    
+    @objc func doneButtonTapped() {
+      parent.isFocused = false
     }
   }
 }
