@@ -21,7 +21,6 @@ struct PoemFlowCellModel: Equatable {
   let word: String
   let isHighlighted: Bool
   let shouldHide: Bool
-//  let fontSize: CGFloat
 }
 
 class PoemFlowCell: UICollectionViewCell {
@@ -140,10 +139,6 @@ class PoemFlowView: UIView {
       self.scrollToCurrentLine()
       self.scrollIfNeeded(from: oldModel?.currentLineIndex, to: model.currentLineIndex)
     }
-    
-//    if model.lines != oldModel?.lines {
-//      cachedFontSize = nil
-//    }
 
     self.collectionView.reloadData()
   }
@@ -195,43 +190,33 @@ class PoemFlowView: UIView {
   }
   
   private func scrollIfNeeded(from oldIndex: Int?, to newIndex: Int) {
-    // TODO: If it is smaller than the whole bounds, nothing to be done..!!
-    
     if self.collectionView.contentSize.height <= collectionView.bounds.height {
       return
     }
+    guard newIndex != oldIndex else { return }
     
-    guard newIndex > 2, newIndex != oldIndex else { return }
     let targetIndex = max(newIndex - 2, 0)
-    
-    
-    
-    var offsetY: CGFloat = 0
-    for section in 0...targetIndex {
-      if let attributes = self.collectionView.layoutAttributesForItem(at: IndexPath(item: 0, section: section)) {
-        let sectionHeight = attributes.frame.height
-        offsetY += sectionHeight + ((self.collectionView.collectionViewLayout as? UICollectionViewFlowLayout)?.minimumLineSpacing ?? 0)
-      }
+    if let attributes = self.collectionView.layoutAttributesForItem(at: IndexPath(item: 0, section: targetIndex)) {
+      let targetOffsetY = attributes.frame.origin.y
+      
+      let maxOffsetY = self.collectionView.contentSize.height - self.collectionView.bounds.height
+      let adjustedOffsetY = min(targetOffsetY, maxOffsetY)
+      
+      self.collectionView.setContentOffset(CGPoint(x: 0, y: adjustedOffsetY), animated: true)
     }
-    
-    
-    let maxOffsetY = self.collectionView.contentSize.height - self.collectionView.bounds.height
-    let adjustedOffsetY = min(offsetY, maxOffsetY)
-    self.collectionView.setContentOffset(CGPoint(x: 0, y: adjustedOffsetY), animated: true)
   }
 }
 
 extension PoemFlowView: UICollectionViewDelegateFlowLayout {
   
   func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
-        return .zero  // This ensures no additional section insets
+        return .zero
     }
   
   
   func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
     guard let model else { return .zero }
     let word = model.lines[indexPath.section].split(separator: " ")[indexPath.item]
-//    self.calculateOptimalFontSize()
     let font = UIFont.systemFont(ofSize: 18)
     let size = (word as NSString).size(withAttributes: [.font: font])
     
@@ -242,14 +227,6 @@ extension PoemFlowView: UICollectionViewDelegateFlowLayout {
   func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
     self.didTapLine?(indexPath.section)
   }
-  
-//  func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {
-//          return 4
-//      }
-//      
-//      func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat {
-//          return 8
-//      }
 }
 
 extension PoemFlowView: UICollectionViewDataSource {
