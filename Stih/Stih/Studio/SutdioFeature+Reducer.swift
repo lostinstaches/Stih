@@ -52,11 +52,11 @@ public struct StudioFeature {
         return .none
         
       case .didTapSaveAndReturn:
-        state.poems.append(.init(title: state.poemTitle, poemText: state.poemText))
+        state.poems.insert(.init(title: state.poemTitle, poemText: state.poemText), at: 0)
         return .none
         
       case .didTapSaveAndStart:
-        state.poems.append(.init(title: state.poemTitle, poemText: state.poemText))
+        state.poems.insert(.init(title: state.poemTitle, poemText: state.poemText), at: 0)
         return .none
         
       case .didTapOutsideInput:
