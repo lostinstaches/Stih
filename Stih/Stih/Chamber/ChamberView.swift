@@ -18,7 +18,7 @@ public struct ChamberView: View {
   
   public var body: some View {
     ZStack {
-      Color.white
+      StihColor.softIvory
       
       VStack(spacing: 0) {
         FixedHeightSpacer(self.safeAreaInsets.top + 20)

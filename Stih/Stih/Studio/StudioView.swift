@@ -20,7 +20,7 @@ public struct StudioView: View {
   
   public var body: some View {
     ZStack {
-      Color.white
+      StihColor.softIvory
       
       VStack(spacing: 0) {
         FixedHeightSpacer(self.safeAreaInsets.top + 20)
@@ -126,7 +126,7 @@ public struct StudioView: View {
                 .foregroundColor(.black)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.white)
+                .background(StihColor.softIvory)
                 .cornerRadius(8)
                 .overlay(
                   RoundedRectangle(cornerRadius: 8)

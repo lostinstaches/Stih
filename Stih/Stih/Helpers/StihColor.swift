@@ -26,4 +26,8 @@ extension StihColor {
   public static var taupeGray: Color {
     StihColor("TaupeGray").color
   }
+  
+  public static var softIvory: Color {
+    StihColor("SoftIvory").color
+  }
 }

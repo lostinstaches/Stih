@@ -10,6 +10,14 @@
 import ComposableArchitecture
 import SwiftUI
 
+// TODO:
+// 1. Background everywhere
+// 2. Fonts
+// 3.1 Sections Stih + Poems
+// 3.2 Space taker
+// 3.3 Poem Cell
+// 3.4 Button
+
 public struct LibraryView: View {
   @Bindable var store: StoreOf<LibraryFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
@@ -20,7 +28,7 @@ public struct LibraryView: View {
   
   public var body: some View {
     ZStack {
-      Color.white
+      StihColor.softIvory
       
       VStack(spacing: 16) {
         FixedHeightSpacer(self.safeAreaInsets.top + 20)

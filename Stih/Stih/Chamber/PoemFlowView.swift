@@ -124,7 +124,7 @@ class PoemFlowView: UIView {
   }
   
   private func style() {
-    self.collectionView.backgroundColor = .white
+    self.collectionView.backgroundColor = UIColor(StihColor.softIvory)
   }
   
   override func layoutSubviews() {
@@ -172,15 +172,6 @@ class PoemFlowView: UIView {
     return minFontSize
   }
   
-//  private var cachedFontSize: CGFloat?
-//
-//  private func optimalFontSize(for word: String) -> CGFloat {
-//    if cachedFontSize == nil {
-//      cachedFontSize = calculateOptimalFontSize()
-//    }
-//    return cachedFontSize ?? 18
-//  }
-//  
   private func scrollToCurrentLine() {
     guard let currentIndex = model?.currentLineIndex, currentIndex < collectionView.numberOfSections else { return }
     let indexPath = IndexPath(item: 0, section: currentIndex)
