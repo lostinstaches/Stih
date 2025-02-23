@@ -10,12 +10,16 @@ import Foundation
 public struct Poem: Equatable, Identifiable, Codable {
   public var id: String
   let title: String?
+  let author: String?
   let poemText: String
+  let creationDate: Date
   
-  init(title: String?, poemText: String) {
+  init(title: String?, author: String?, poemText: String) {
     self.id = UUID().uuidString
     self.title = title
     self.poemText = poemText
+    self.author = author
+    self.creationDate = Date()
   }
 }
 
@@ -24,6 +28,7 @@ extension Array where Element == Poem {
     [
       .init(
         title: "К Чаадаеву",
+        author: "Alexander Pushkin",
         poemText: """
                   Любви, надежды, тихой славы
                   Недолго нежил нас обман,
