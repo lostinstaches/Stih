@@ -47,9 +47,6 @@ extension UIFont {
     if !CTFontManagerRegisterGraphicsFont(font, &error) {
       print("Failed to register font: \(String(describing: error))")
     }
-    
-    print("POC - font", font)
-    print("POC - error", error)
   }
 }
 

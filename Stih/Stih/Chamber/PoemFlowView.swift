@@ -168,7 +168,6 @@ class PoemFlowView: UIView {
       }
     }
     
-    print("POC - min font size", minFontSize)
     return minFontSize
   }
   
