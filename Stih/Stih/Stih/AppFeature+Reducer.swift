@@ -18,11 +18,13 @@ public struct AppFeature {
   
   @ObservableState
   public struct State: Equatable {
+    var appDelegate: AppDelegateFeature.State
     var root: RootFeature.State
     var path: StackState<Path.State>
     @SharedReader(.poems) var poems
     
     public init() {
+      self.appDelegate = AppDelegateFeature.State()
       self.root = .library(LibraryFeature.State())
       self.path = .init()
     }
@@ -31,15 +33,22 @@ public struct AppFeature {
   public enum Action {
     case root(RootFeature.Action)
     case path(StackActionOf<Path>)
+    case appDelegate(AppDelegateFeature.Action)
   }
   
   public var body: some ReducerOf<Self> {
     CombineReducers {
+      Scope(state: \AppFeature.State.appDelegate, action: /AppFeature.Action.appDelegate) {
+        AppDelegateFeature()
+      }
       Scope(state: \AppFeature.State.root, action: \.root) {
         RootFeature()
       }
       Reduce<Self.State, Self.Action> { state, action in
         switch action {
+        case .appDelegate:
+          return .none
+          
         case .root(.library(.didTapCreate)):
           state.path.append(.studio(StudioFeature.State()))
           return .none
