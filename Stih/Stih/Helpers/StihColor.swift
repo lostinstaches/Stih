@@ -30,4 +30,12 @@ extension StihColor {
   public static var softIvory: Color {
     StihColor("SoftIvory").color
   }
+  
+  public static var shadowBlack: Color {
+    StihColor("ShadowBlack").color
+  }
+  
+  public static var honeyMist: Color {
+    StihColor("HoneyMist").color
+  }
 }
