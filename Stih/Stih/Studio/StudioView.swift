@@ -28,59 +28,83 @@ public struct StudioView: View {
         ZStack {
           HStack {
             Button(action: { self.store.send(.didTapBack) }) {
-              Image(systemName: "chevron.left")
-                .foregroundColor(.black)
+              ZStack {
+                Circle()
+                  .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+                  .background {
+                    Circle()
+                      .fill(.clear)
+                  }
+                  .frame(width: 40, height: 40)
+                
+                Image(systemName: "arrow.left")
+                  .font(.system(size: 16, weight: .medium))
+                  .foregroundColor(StihColor.shadowBlack)
+              }
             }
+            
             Spacer()
           }
           
-          Text("Poem Studio")
-            .font(.system(size: 24, weight: .bold))
-            .foregroundColor(.black)
+          Text("POEM STUDIO")
+            .font(.poppins(size: 16, weight: .medium))
+            .foregroundColor(StihColor.shadowBlack).opacity(0.3)
         }
         
         FixedHeightSpacer(20)
         VStack(alignment: .leading, spacing: 16) {
           
           if self.store.focusedField != .poemText {
-            Text("Title")
-              .font(.system(size: 16, weight: .semibold))
-              .foregroundColor(.black)
-            
             ZStack(alignment: .leading) {
               if self.store.poemTitle.isEmpty && self.store.focusedField != .poemTitle {
                 Text("Enter poem title...")
-                  .font(.system(size: 16, weight: .light))
-                  .foregroundColor(StihColor.taupeGray)
-                  .italic()
+                  .font(.poppins(size: 14, weight: .regular))
+                  .foregroundColor(StihColor.shadowBlack.opacity(0.4))
                   .padding(.all, 16)
               }
               
               TextField("", text: self.$store.poemTitle)
-                .font(.system(size: 16))
-                .foregroundColor(.black)
+                .font(.poppins(size: 14, weight: .regular))
+                .foregroundColor(StihColor.shadowBlack)
                 .padding(16)
                 .background(Color.clear)
                 .focused(self.$focusedField, equals: .poemTitle)
                 .bind(self.$store.focusedField, to: self.$focusedField)
                 .submitLabel(.done)
                 .overlay(
-                  RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                  RoundedRectangle(cornerRadius: 4)
+                    .stroke(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+                )
+            }
+            
+            ZStack(alignment: .leading) {
+              if self.store.poemAuthor.isEmpty && self.store.focusedField != .poemAuthor {
+                Text("Author...")
+                  .font(.poppins(size: 14, weight: .regular))
+                  .foregroundColor(StihColor.shadowBlack.opacity(0.4))
+                  .padding(.all, 16)
+              }
+              
+              TextField("", text: self.$store.poemAuthor)
+                .font(.poppins(size: 14, weight: .regular))
+                .foregroundColor(StihColor.shadowBlack)
+                .padding(16)
+                .background(Color.clear)
+                .focused(self.$focusedField, equals: .poemAuthor)
+                .bind(self.$store.focusedField, to: self.$focusedField)
+                .submitLabel(.done)
+                .overlay(
+                  RoundedRectangle(cornerRadius: 4)
+                    .stroke(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
                 )
             }
           }
           
-          Text("Poem")
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundColor(.black)
-          
           ZStack(alignment: .topLeading) {
             if self.store.poemText.isEmpty && self.store.focusedField != .poemText {
               Text("Paste here your poem text...")
-                .font(.system(size: 16, weight: .light))
-                .foregroundColor(StihColor.taupeGray)
-                .italic()
+                .font(.poppins(size: 14, weight: .regular))
+                .foregroundColor(StihColor.shadowBlack.opacity(0.4))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 20)
             }
@@ -91,8 +115,8 @@ public struct StudioView: View {
                 get: { self.store.focusedField == .poemText },
                 set: { if $0 { self.store.focusedField = .poemText } else { self.store.focusedField = nil } }
               ),
-              font: .systemFont(ofSize: 16),
-              textColor: .black
+              font: .poppins(size: 14, weight: .regular),
+              textColor: UIColor(StihColor.shadowBlack)
             )
             .frame(
               maxHeight: self.store.focusedField == .poemText ?
@@ -101,8 +125,8 @@ public struct StudioView: View {
             )
           }
           .overlay(
-            RoundedRectangle(cornerRadius: 8)
-              .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 4)
+              .stroke(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
           )
         }
         
@@ -112,25 +136,25 @@ public struct StudioView: View {
           VStack(spacing: 12) {
             Button(action: { self.store.send(.didTapSaveAndStart) }) {
               Text("Save and Start Practicing")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.poppins(size: 16, weight: .medium))
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(StihColor.tomato)
-                .cornerRadius(8)
+                .cornerRadius(10)
             }
             
             Button(action: { self.store.send(.didTapSaveAndReturn) }) {
               Text("Save and Return")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(.black)
+                .font(.poppins(size: 16, weight: .medium))
+                .foregroundColor(StihColor.shadowBlack)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(StihColor.softIvory)
-                .cornerRadius(8)
+                .background(.clear)
+                .cornerRadius(10)
                 .overlay(
-                  RoundedRectangle(cornerRadius: 8)
-                    .stroke(StihColor.taupeGray, lineWidth: 1)
+                  RoundedRectangle(cornerRadius: 10)
+                    .stroke(StihColor.shadowBlack, lineWidth: 1)
                 )
             }
           }

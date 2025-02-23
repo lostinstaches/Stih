@@ -7,16 +7,17 @@
 
 import Foundation
 import SwiftUI
+import UIKit
+
+fileprivate enum StihFont: String, Equatable, CaseIterable {
+  case poppinsMedium = "Poppins-Medium"
+  case poppinsRegular = "Poppins-Regular"
+  case libreBaskervilleRegular = "LibreBaskerville-Regular"
+  case libreBaskervilleBold = "LibreBaskerville-Bold"
+  case libreBaskervilleItalic = "LibreBaskerville-Italic"
+}
 
 extension Font {
-  public enum StihFont: String, Equatable, CaseIterable {
-    case poppinsMedium = "Poppins-Medium"
-    case poppinsRegular = "Poppins-Regular"
-    case libreBaskervilleRegular = "LibreBaskerville-Regular"
-    case libreBaskervilleBold = "LibreBaskerville-Bold"
-    case libreBaskervilleItalic = "LibreBaskerville-Italic"
-  }
-
   /// This function initializes all the custom fonts in the application
   /// It should be called only once during app launching.
   public static func loadCustomFonts() {
@@ -64,6 +65,24 @@ extension Font {
     case .medium: return Font.custom(StihFont.poppinsMedium.rawValue, size: size)
     case .regular: return Font.custom(StihFont.poppinsRegular.rawValue, size: size)
     default: return Font.custom(StihFont.poppinsRegular.rawValue, size: size)
+    }
+  }
+}
+
+extension UIFont {
+  public static func libreBaskerville(size: CGFloat, weight: UIFont.Weight) -> UIFont {
+    switch weight {
+    case .bold: return UIFont(name: StihFont.libreBaskervilleBold.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
+    case .regular: return UIFont(name: StihFont.libreBaskervilleRegular.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
+    default: return UIFont(name: StihFont.libreBaskervilleRegular.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
+    }
+  }
+  
+  public static func poppins(size: CGFloat, weight: UIFont.Weight) -> UIFont {
+    switch weight {
+    case .medium: return UIFont(name: StihFont.poppinsMedium.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
+    case .regular: return UIFont(name: StihFont.poppinsRegular.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
+    default: return UIFont(name: StihFont.poppinsRegular.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
     }
   }
 }

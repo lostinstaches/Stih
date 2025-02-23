@@ -17,17 +17,20 @@ public struct StudioFeature {
   @ObservableState
   public struct State: Equatable {
     var poemTitle: String
+    var poemAuthor: String
     var poemText: String
     var focusedField: Field?
     @Shared(.poems) var poems
     
     enum Field: String, Hashable {
       case poemTitle
+      case poemAuthor
       case poemText
     }
     
     public init() {
       self.poemTitle = ""
+      self.poemAuthor = ""
       self.poemText = ""
     }
   }
@@ -52,11 +55,11 @@ public struct StudioFeature {
         return .none
         
       case .didTapSaveAndReturn:
-        state.poems.insert(.init(title: state.poemTitle, poemText: state.poemText), at: 0)
+        state.poems.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0)
         return .none
         
       case .didTapSaveAndStart:
-        state.poems.insert(.init(title: state.poemTitle, poemText: state.poemText), at: 0)
+        state.poems.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0)
         return .none
         
       case .didTapOutsideInput:
