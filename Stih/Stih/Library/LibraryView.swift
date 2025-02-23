@@ -10,14 +10,6 @@
 import ComposableArchitecture
 import SwiftUI
 
-// TODO:
-// 1. Background everywhere
-// 2. Fonts
-// 3.1 Sections Stih + Poems
-// 3.2 Space taker
-// 3.3 Poem Cell
-// 3.4 Button
-
 public struct LibraryView: View {
   @Bindable var store: StoreOf<LibraryFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
@@ -30,44 +22,61 @@ public struct LibraryView: View {
     ZStack {
       StihColor.softIvory
       
-      VStack(spacing: 16) {
-        FixedHeightSpacer(self.safeAreaInsets.top + 20)
+      VStack(spacing: 0) {
+        FixedHeightSpacer(self.safeAreaInsets.top + 12)
         
-        VStack(spacing: 8) {
-          Text("Stih")
-            .font(.system(size: 48, weight: .bold))
-            .foregroundColor(.black)
+        Text("STIH")
+          .foregroundColor(StihColor.shadowBlack).opacity(0.3)
+          .font(.poppins(size: 16, weight: .medium))
+        
+        FixedHeightSpacer(20)
+
+        HStack(alignment: .top, spacing: 0) {
+          FixedWidthSpacer(20)
           
-          Text("Enjoy the world, enjoy the poems!")
-            .font(.system(size: 16))
-            .foregroundColor(.black)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: UIScreen.main.bounds.height * 0.2)
-        .cornerRadius(12)
-        .overlay(
-          RoundedRectangle(cornerRadius: 12)
-            .stroke(Color.black, lineWidth: 3)
-        )
-        .padding(.horizontal)
-        .padding(.top, 16)
-        
-        Button(action: { self.store.send(.didTapCreate)} ) {
-          HStack {
-            Image(systemName: "plus")
-            Text("Add New Poem")
-              .font(.system(size: 16, weight: .semibold))
+          VStack(alignment: .leading) {
+            Text("Enjoy the world,\nenjoy the poems!")
+              .font(.libreBaskerville(size: 16, weight: .bold))
+              .foregroundColor(StihColor.shadowBlack)
+              .multilineTextAlignment(.leading)
+              .lineSpacing(6)
+            
+            FixedHeightSpacer(8)
+            
+            Text("Personalize your learning experience and make poetry a part of your life.")
+              .font(.poppins(size: 12, weight: .regular))
+              .foregroundColor(StihColor.shadowBlack).opacity(0.7)
+              .multilineTextAlignment(.leading)
+              .lineSpacing(4)
           }
-          .foregroundColor(.white)
-          .padding()
-          .frame(maxWidth: .infinity)
-          .background(StihColor.tomato)
-          .cornerRadius(8)
+          .frame(maxWidth: 164)
+          
+          Spacer()
         }
-        .padding(.horizontal)
-        .padding(.top, 16)
+        .frame(height: 160)
+        .frame(maxWidth: .infinity)
+        .background(StihColor.honeyMist)
+        .cornerRadius(12)
+        .overlay {
+            GeometryReader { geometry in
+              HStack {
+                Spacer ()
+                Image("library-books-intro")
+                  .resizable()
+                  .aspectRatio(contentMode: .fit)
+                  .offset(x: 0, y: -14)
+              }
+            }
+          }
+        .padding(.horizontal, 16)
+        
+        FixedHeightSpacer(24)
+        
+        Text("POEMS")
+          .foregroundColor(StihColor.shadowBlack).opacity(0.3)
+          .font(.poppins(size: 16, weight: .medium))
+        
+        FixedHeightSpacer(16)
         
         ScrollView {
           LazyVGrid(columns: [
@@ -81,10 +90,28 @@ public struct LibraryView: View {
                 .onTapGesture { self.store.send(.didTapOnPoem(poem.id)) }
             }
           }
-          .padding()
         }
         
-        Spacer(minLength: 0)
+        FixedHeightSpacer(12)
+        
+        HStack {
+          Spacer()
+          
+          ZStack {
+            Circle()
+              .fill(StihColor.tomato)
+              .frame(width: 82, height: 82)
+            
+            Image(systemName: "plus")
+              .font(.system(size: 24, weight: .medium))
+              .foregroundColor(.white)
+          }
+          .onTapGesture { self.store.send(.didTapCreate) }
+        }
+        .padding(.horizontal, 14)
+        
+        
+        FixedHeightSpacer(self.safeAreaInsets.bottom + 12)
       }
     }
     .ignoresSafeArea()
@@ -101,15 +128,34 @@ struct PoemCell: View {
   }
   
   var body: some View {
-    VStack {
-      Text(poem.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Untitled")
-        .font(.system(size: 16, weight: .medium))
-        .foregroundColor(.black)
+    VStack(alignment: .center, spacing: 0) {
+      Spacer()
+      
+      Text(self.poem.formattedCreationDate)
+        .font(.poppins(size: 12, weight: .medium))
+        .foregroundColor(StihColor.shadowBlack).opacity(0.3)
+      Spacer()
+      
+      Text(self.poem.formattedTitle)
+        .font(.libreBaskerville(size: 16, weight: .bold))
+        .foregroundColor(StihColor.shadowBlack)
         .multilineTextAlignment(.center)
-        .padding(8)
+        .padding(.horizontal, 12)
+      
+      Spacer()
+      
+      Text(self.poem.formattedAuthor)
+        .font(.poppins(size: 12, weight: .medium))
+        .foregroundColor(StihColor.shadowBlack).opacity(0.3)
+      
+      Spacer()
     }
-    .frame(width: (UIScreen.main.bounds.width - 48) / 2, height: (UIScreen.main.bounds.width - 48) / 2)
-    .background(Color(white: 0.95))
-    .cornerRadius(12)
+    .frame(width: (UIScreen.main.bounds.width - 14 * 2 - 12) / 2, height: 124)
+    .background(.clear)
+    .cornerRadius(8)
+    .overlay(
+      RoundedRectangle(cornerRadius: 8)
+        .stroke(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+    )
   }
 }

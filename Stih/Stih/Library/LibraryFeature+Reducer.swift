@@ -44,3 +44,22 @@ public struct LibraryFeature {
     }
   }
 }
+
+extension Poem {
+  var formattedAuthor: String {
+    guard let author = self.author else { return "Unknown".uppercased() }
+    return author.uppercased()
+  }
+  
+  var formattedTitle: String {
+    guard let title = self.title else { return "Untitled" }
+    return title
+  }
+  
+  var formattedCreationDate: String {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "dd MMM yyyy"
+    formatter.locale = Locale(identifier: "en_US")
+    return formatter.string(from: self.creationDate).uppercased()
+  }
+}
