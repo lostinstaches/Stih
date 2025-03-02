@@ -12,6 +12,7 @@ import UIKit
 fileprivate enum StihFont: String, Equatable, CaseIterable {
   case poppinsMedium = "Poppins-Medium"
   case poppinsRegular = "Poppins-Regular"
+  case poppinsBold = "Poppins-Bold"
   case libreBaskervilleRegular = "LibreBaskerville-Regular"
   case libreBaskervilleBold = "LibreBaskerville-Bold"
   case libreBaskervilleItalic = "LibreBaskerville-Italic"
@@ -64,6 +65,7 @@ extension Font {
     switch weight {
     case .medium: return Font.custom(StihFont.poppinsMedium.rawValue, size: size)
     case .regular: return Font.custom(StihFont.poppinsRegular.rawValue, size: size)
+    case .bold: return Font.custom(StihFont.poppinsBold.rawValue, size: size)
     default: return Font.custom(StihFont.poppinsRegular.rawValue, size: size)
     }
   }
@@ -82,6 +84,7 @@ extension UIFont {
     switch weight {
     case .medium: return UIFont(name: StihFont.poppinsMedium.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
     case .regular: return UIFont(name: StihFont.poppinsRegular.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
+    case .bold: return UIFont(name: StihFont.poppinsBold.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
     default: return UIFont(name: StihFont.poppinsRegular.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight)
     }
   }

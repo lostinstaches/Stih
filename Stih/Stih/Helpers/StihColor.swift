@@ -38,4 +38,8 @@ extension StihColor {
   public static var honeyMist: Color {
     StihColor("HoneyMist").color
   }
+  
+  public static var softPeach: Color {
+    StihColor("SoftPeach").color
+  }
 }
