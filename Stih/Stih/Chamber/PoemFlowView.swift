@@ -8,19 +8,16 @@
 import UIKit
 import PinLayout
 
-// TODO:
-// 2. Bring back autoscroll
-// 3. Bring back single computation of things.
-
-// Secondary TODO:
-// 1. Would be nice to actually pass an array of arrays instead of splitting words every time.
-// 2. Break in different files
-// 3. Maybe add modes (severly blind, a bit blind, open completely)
-
 struct PoemFlowCellModel: Equatable {
   let word: String
-  let isHighlighted: Bool
+  let associatedLinePosition: LinePosition
   let shouldHide: Bool
+}
+
+enum LinePosition: Equatable {
+  case read
+  case current
+  case following
 }
 
 class PoemFlowCell: UICollectionViewCell {
@@ -53,10 +50,10 @@ class PoemFlowCell: UICollectionViewCell {
   }
   
   private func style() {
-    self.wordLabel.font = UIFont.systemFont(ofSize: 18)
+    self.wordLabel.font = UIFont.poppins(size: 16, weight: .medium)
     self.wordLabel.textColor = .gray
     self.wordLabel.textAlignment = .center
-    self.censorView.backgroundColor = .black.withAlphaComponent(0.9)
+    self.censorView.backgroundColor = UIColor(StihColor.softPeach)
     self.contentView.layer.cornerRadius = 4
   }
   
@@ -77,11 +74,20 @@ class PoemFlowCell: UICollectionViewCell {
     guard let model = self.model, model != oldModel else { return }
     
     self.wordLabel.text = model.word
-    self.wordLabel.textColor = model.isHighlighted ? .black : .gray
-    self.wordLabel.font =  model.isHighlighted
-    ? UIFont.boldSystemFont(ofSize: 18)
-    : UIFont.systemFont(ofSize: 18)
-    self.wordLabel.backgroundColor = model.isHighlighted ? UIColor(StihColor.tomato).withAlphaComponent(0.4) : .clear
+    
+    switch model.associatedLinePosition {
+    case .read:
+      self.wordLabel.textColor = UIColor(StihColor.shadowBlack.opacity(0.2))
+      self.wordLabel.font = UIFont.poppins(size: 16, weight: .regular)
+      
+    case .current:
+      self.wordLabel.textColor = UIColor(StihColor.shadowBlack)
+      self.wordLabel.font = UIFont.poppins(size: 16, weight: .bold)
+      
+    case .following:
+      self.wordLabel.textColor = UIColor(StihColor.shadowBlack.opacity(0.7))
+      self.wordLabel.font = UIFont.poppins(size: 16, weight: .regular)
+    }
     
     self.censorView.isHidden = !model.shouldHide
   }
@@ -109,7 +115,7 @@ class PoemFlowView: UIView {
   }
   
   private func setup() {
-    let layout = UICollectionViewFlowLayout()
+    let layout = CenteredFlowLayout()
     layout.minimumLineSpacing = 8
     layout.minimumInteritemSpacing = 4
     
@@ -155,7 +161,7 @@ class PoemFlowView: UIView {
         let words = line.split(separator: " ")
         let totalWordsWidth = words.reduce(0) { sum, word in
           // Add 10% margin for each word
-          let wordWidth = (word as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: fontSize)]).width
+          let wordWidth = (word as NSString).size(withAttributes: [.font: UIFont.poppins(size: fontSize, weight: .medium)]).width
           return sum + wordWidth + (wordWidth / 10)
         }
         // Add spacing between words
@@ -198,16 +204,14 @@ class PoemFlowView: UIView {
 }
 
 extension PoemFlowView: UICollectionViewDelegateFlowLayout {
-  
   func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
-        return .zero
-    }
-  
+    return .zero 
+  }
   
   func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
     guard let model else { return .zero }
     let word = model.lines[indexPath.section].split(separator: " ")[indexPath.item]
-    let font = UIFont.systemFont(ofSize: 18)
+    let font = UIFont.poppins(size: 16, weight: .medium)
     let size = (word as NSString).size(withAttributes: [.font: font])
     
     let proportionalMargin = size.width / 10
@@ -237,9 +241,14 @@ extension PoemFlowView: UICollectionViewDataSource {
           
     let word = model.lines[indexPath.section].split(separator: " ")[indexPath.item]
     
+    var associatedLinePosition: LinePosition {
+      guard indexPath.section != model.currentLineIndex else { return .current }
+      return indexPath.section < model.currentLineIndex ? .read : .following
+    }
+    
     cell.model = .init(
       word: String(word),
-      isHighlighted: indexPath.section == model.currentLineIndex,
+      associatedLinePosition: associatedLinePosition,
       shouldHide: model.shouldHideSomeWords && model.potentialIndexesToHide.contains(indexPath.item)
     )
     return cell

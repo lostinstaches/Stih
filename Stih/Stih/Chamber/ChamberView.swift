@@ -26,16 +26,35 @@ public struct ChamberView: View {
         ZStack {
           HStack {
             Button(action: { self.store.send(.didTapBack) }) {
-              Image(systemName: "chevron.left")
-                .foregroundColor(.black)
+              ZStack {
+                Circle()
+                  .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+                  .background {
+                    Circle()
+                      .fill(.clear)
+                  }
+                  .frame(width: 40, height: 40)
+                
+                Image(systemName: "arrow.left")
+                  .font(.system(size: 16, weight: .medium))
+                  .foregroundColor(StihColor.shadowBlack)
+              }
             }
+            
             Spacer()
           }
           
-          Text(self.store.title)
-            .font(.system(size: 24, weight: .bold))
-            .foregroundColor(.black)
+          Text("POEM")
+            .font(.poppins(size: 16, weight: .medium))
+            .foregroundColor(StihColor.shadowBlack).opacity(0.3)
         }
+        
+        FixedHeightSpacer(20)
+        
+        Text(self.store.title)
+          .font(.libreBaskerville(size: 20, weight: .bold))
+          .font(.system(size: 24, weight: .bold))
+          .foregroundColor(StihColor.shadowBlack)
         
         FixedHeightSpacer(20)
         
@@ -46,74 +65,100 @@ public struct ChamberView: View {
         
         FixedHeightSpacer(12)
         
-        HStack {
-          Button {
-            self.store.send(.didTapPlayButton)
-          } label: {
+        HStack(alignment: .lastTextBaseline, spacing: 8) {
+          Button(action: { self.store.send(.didTapPlayButton) }) {
             Image(systemName: self.store.isPlaying ? "pause.fill" : "play.fill")
-              .font(.title)
-              .foregroundColor(.white)
-              .frame(width: 44, height: 44)
-              .background(StihColor.tomato)
-              .cornerRadius(22)
+              .font(.system(size: 20))
           }
-          .padding(.leading, 20)
+          .foregroundColor(.white)
+          .frame(width: 40, height: 40)
+          .background(StihColor.tomato)
+          .cornerRadius(20)
           
-          FixedWidthSpacer(20)
-          
-          Button {
-            self.store.send(.didTapRestartButton)
-          } label: {
-            Image(systemName: "arrow.counterclockwise")
-              .font(.title)
-              .foregroundColor(.white)
-              .frame(width: 44, height: 44)
-              .background(Color.black)
-              .cornerRadius(22)
+          Button(action: { self.store.send(.didTapRestartButton) }) {
+            ZStack {
+              Circle()
+                .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+                .background {
+                  Circle()
+                    .fill(.clear)
+                }
+                .frame(width: 40, height: 40)
+              
+              Image(systemName: "arrow.counterclockwise")
+                .font(.system(size: 20))
+            }
           }
+          .foregroundColor(StihColor.shadowBlack)
+          .frame(width: 40, height: 40)
+          .background(.clear)
+          .cornerRadius(20)
           
-          FixedWidthSpacer(20)
-          
-          
-          Button {
-            self.store.send(.didTapHideControl)
-          } label: {
-            Image(systemName: self.store.shouldHideSomeWords ? "eye.slash.fill" : "eye.fill")
-              .font(.title)
-              .foregroundColor(.white)
-              .frame(width: 44, height: 44)
-              .background(self.store.shouldHideSomeWords ? StihColor.tomato : .black)
-              .cornerRadius(22)
+          Button(action: { self.store.send(.didTapHideControl) }) {
+            ZStack {
+              Circle()
+                .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+                .background {
+                  Circle()
+                    .fill(.clear)
+                }
+                .frame(width: 40, height: 40)
+              
+              Image(systemName: self.store.shouldHideSomeWords ? "eye.slash.fill" : "eye.fill")
+                .font(.system(size: 20))
+            }
           }
-          
+          .foregroundColor(StihColor.shadowBlack)
+          .frame(width: 40, height: 40)
+          .background(.clear)
+          .cornerRadius(20)
+                    
           Spacer()
           
           VStack {
-            Button {
-              self.store.send(.didTapPreviousButton)
-            } label: {
-              Image(systemName: "chevron.up.circle.fill")
-                .resizable()
-                .frame(width: 40, height: 40)
-                .foregroundColor(.black)
+            Button(action: { self.store.send(.didTapPreviousButton) }) {
+              ZStack {
+                Circle()
+                  .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+                  .background {
+                    Circle()
+                      .fill(.clear)
+                  }
+                  .frame(width: 40, height: 40)
+                
+                Image(systemName: "arrow.up")
+                  .font(.system(size: 16, weight: .medium))
+              }
             }
-            .padding(.bottom, 16)
+            .foregroundColor(StihColor.shadowBlack)
+            .frame(width: 40, height: 40)
+            .background(.clear)
+            .cornerRadius(20)
             
-            Button {
-              self.store.send(.didTapNextButton)
-            } label: {
-              Image(systemName: "chevron.down.circle.fill")
-                .resizable()
-                .frame(width: 40, height: 40)
-                .foregroundColor(.black)
+            Button(action: {  self.store.send(.didTapNextButton) }) {
+              ZStack {
+                Circle()
+                  .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
+                  .background {
+                    Circle()
+                      .fill(.clear)
+                  }
+                  .frame(width: 40, height: 40)
+                
+                Image(systemName: "arrow.down")
+                  .font(.system(size: 16, weight: .medium))
+              }
             }
+            .foregroundColor(StihColor.shadowBlack)
+            .frame(width: 40, height: 40)
+            .background(.clear)
+            .cornerRadius(20)
           }
-          .padding(.trailing, 20)
         }
         
         FixedHeightSpacer(self.safeAreaInsets.bottom)
       }
-      .padding(.horizontal, 20)
+      .padding(.horizontal, 16)
     }
     .ignoresSafeArea()
   }
