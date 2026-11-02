@@ -16,7 +16,7 @@ public struct LibraryFeature {
   
   @ObservableState
   public struct State: Equatable {
-    @Presents var destination: LibraryFeature.Destination.State?
+    @SharedReader(.poems) var poems
     
     public init() {}
   }
@@ -24,16 +24,8 @@ public struct LibraryFeature {
   // MARK: - Action
   
   public enum Action: Equatable {
-    case destination(PresentationAction<LibraryFeature.Destination.Action>)
-    // Placeholder for now
     case didTapCreate
-  }
-  
-  // MARK: - Destinations
-
-  @Reducer(state: .equatable, action: .equatable)
-  public enum Destination {
-    case studio(StudioFeature)
+    case didTapOnPoem(Poem.ID)
   }
   
   // MARK: - Reducer Composition
@@ -41,19 +33,33 @@ public struct LibraryFeature {
   public var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
+      // Navigational matters happen in HOR
+      case .didTapOnPoem(let poemId):
+        return .none
+        
+      // Navigational matters happen in HOR
       case .didTapCreate:
-        state.destination = .studio(StudioFeature.State())
-        return .none
-        
-      case .destination(.presented):
-        return .none
-        
-      case .destination(.dismiss):
         return .none
       }
     }
-    .ifLet(\.$destination, action: \.destination) {
-      Destination.body
-    }
+  }
+}
+
+extension Poem {
+  var formattedAuthor: String {
+    guard let author = self.author else { return "Unknown".uppercased() }
+    return author.uppercased()
+  }
+  
+  var formattedTitle: String {
+    guard let title = self.title else { return "Untitled" }
+    return title
+  }
+  
+  var formattedCreationDate: String {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "dd MMM yyyy"
+    formatter.locale = Locale(identifier: "en_US")
+    return formatter.string(from: self.creationDate).uppercased()
   }
 }
