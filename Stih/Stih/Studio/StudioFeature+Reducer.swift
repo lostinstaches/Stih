@@ -1,5 +1,5 @@
 //
-//  SutdioFeature+Reducer.swift
+//  StudioFeature+Reducer.swift
 //  Stih
 //
 //  Created by Igor Katselenbogen on 29/12/24.

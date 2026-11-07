@@ -5,16 +5,19 @@
 //  Created by Igor Katselenbogen on 29/12/24.
 //
 
+import ComposableArchitecture
 import SwiftUI
 
 @main
 struct StihApp: App {
-  @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+  @MainActor static let store = Store(initialState: AppFlow.State()) {
+    AppFlow()
+  }
   
   var body: some Scene {
     WindowGroup {
-      AppFlowView(store: self.appDelegate.store)
-      .preferredColorScheme(.dark)
+      AppFlowView(store: Self.store)
+        .preferredColorScheme(.light)
     }
   }
 }

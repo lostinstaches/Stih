@@ -37,6 +37,7 @@ struct ChamberView: View {
                   .foregroundColor(StihColor.shadowBlack)
               }
             }
+            .accessibilityLabel("Back")
             
             Spacer()
           }
@@ -50,7 +51,6 @@ struct ChamberView: View {
         
         Text(self.store.title)
           .font(.libreBaskerville(size: 20, weight: .bold))
-          .font(.system(size: 24, weight: .bold))
           .foregroundColor(StihColor.shadowBlack)
         
         FixedHeightSpacer(20)
@@ -69,6 +69,7 @@ struct ChamberView: View {
             Image(systemName: self.store.playback == .playing ? "pause.fill" : "play.fill")
               .font(.system(size: 20))
           }
+          .accessibilityLabel(self.store.playback == .playing ? "Pause" : "Play")
           .foregroundColor(.white)
           .frame(width: 40, height: 40)
           .background(StihColor.tomato)
@@ -88,6 +89,7 @@ struct ChamberView: View {
                 .font(.system(size: 20))
             }
           }
+          .accessibilityLabel("Restart")
           .foregroundColor(StihColor.shadowBlack)
           .frame(width: 40, height: 40)
           .background(.clear)
@@ -103,10 +105,11 @@ struct ChamberView: View {
                 }
                 .frame(width: 40, height: 40)
               
-              Image(systemName: self.store.shouldHideSomeWords ? "eye.slash.fill" : "eye.fill")
+              Image(systemName: self.store.isHidingWords ? "eye.slash.fill" : "eye.fill")
                 .font(.system(size: 20))
             }
           }
+          .accessibilityLabel(self.store.isHidingWords ? "Show all words" : "Hide some words")
           .foregroundColor(StihColor.shadowBlack)
           .frame(width: 40, height: 40)
           .background(.clear)
@@ -129,6 +132,7 @@ struct ChamberView: View {
                   .font(.system(size: 16, weight: .medium))
               }
             }
+            .accessibilityLabel("Previous line")
             .foregroundColor(StihColor.shadowBlack)
             .frame(width: 40, height: 40)
             .background(.clear)
@@ -148,6 +152,7 @@ struct ChamberView: View {
                   .font(.system(size: 16, weight: .medium))
               }
             }
+            .accessibilityLabel("Next line")
             .foregroundColor(StihColor.shadowBlack)
             .frame(width: 40, height: 40)
             .background(.clear)
@@ -156,16 +161,6 @@ struct ChamberView: View {
         }
       }
       .padding(.horizontal, 16)
-    }
-  }
-  
-  private func color(for index: Int, current: Int) -> Color {
-    if index < current {
-      return StihColor.taupeGray.opacity(0.6)
-    } else if index == current {
-      return .black
-    } else {
-      return StihColor.taupeGray
     }
   }
 }

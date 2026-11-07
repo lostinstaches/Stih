@@ -38,6 +38,7 @@ struct StudioView: View {
                   .foregroundColor(StihColor.shadowBlack)
               }
             }
+            .accessibilityLabel("Back")
             
             Spacer()
           }

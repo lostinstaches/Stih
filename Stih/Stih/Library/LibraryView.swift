@@ -5,8 +5,6 @@
 //  Created by Igor Katselenbogen on 29/12/24.
 //
 
-// MARK: - Mock Data Model
-
 import ComposableArchitecture
 import SwiftUI
 
@@ -104,6 +102,8 @@ struct LibraryView: View {
               .foregroundColor(.white)
           }
           .onTapGesture { send(.didTapCreate) }
+          .accessibilityLabel("New poem")
+          .accessibilityAddTraits(.isButton)
         }
         .padding(.horizontal, 14)
         

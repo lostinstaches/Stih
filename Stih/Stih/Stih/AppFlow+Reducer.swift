@@ -14,12 +14,10 @@ struct AppFlow {
   
   @ObservableState
   struct State: Equatable {
-    var appDelegate: AppDelegateFeature.State
     var library: LibraryFeature.State
     var path: StackState<Path.State>
     
     init() {
-      self.appDelegate = AppDelegateFeature.State()
       self.library = LibraryFeature.State()
       self.path = StackState()
     }
@@ -36,7 +34,6 @@ struct AppFlow {
   // MARK: - Action
   
   enum Action {
-    case appDelegate(AppDelegateFeature.Action)
     case library(LibraryFeature.Action)
     case path(StackActionOf<Path>)
   }
@@ -44,9 +41,6 @@ struct AppFlow {
   // MARK: - Reducer
   
   var body: some ReducerOf<Self> {
-    Scope(state: \.appDelegate, action: \.appDelegate) {
-      AppDelegateFeature()
-    }
     Scope(state: \.library, action: \.library) {
       LibraryFeature()
     }
@@ -72,7 +66,7 @@ struct AppFlow {
         state.path.removeAll()
         return .none
         
-      case .appDelegate, .library, .path:
+      case .library, .path:
         return .none
       }
     }

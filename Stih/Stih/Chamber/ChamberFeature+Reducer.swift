@@ -19,7 +19,7 @@ struct ChamberFeature {
     var lines: [Poem.Line]
     var cursor: LineCursor
     var playback: Playback
-    var shouldHideSomeWords: Bool
+    var isHidingWords: Bool
     let hiddenWordIDs: Set<Poem.Word.ID>
     
     init(poem: Poem) {
@@ -28,7 +28,7 @@ struct ChamberFeature {
       self.playback = .paused
       self.title = poem.title ?? "Untitled"
       self.lines = poem.lines
-      self.shouldHideSomeWords = false
+      self.isHidingWords = false
       self.hiddenWordIDs = withRandomNumberGenerator { generator in
         Set(
           poem.lines
@@ -96,7 +96,7 @@ struct ChamberFeature {
         return .none
         
       case .view(.didTapHide):
-        state.shouldHideSomeWords.toggle()
+        state.isHidingWords.toggle()
         return .none
         
       case .view(.didTapRestart):

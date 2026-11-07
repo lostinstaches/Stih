@@ -67,9 +67,13 @@ extension Poem {
   }
   
   var formattedCreationDate: String {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "dd MMM yyyy"
-    formatter.locale = Locale(identifier: "en_US")
-    return formatter.string(from: self.createdAt).uppercased()
+    self.createdAt.formatted(Self.creationDateStyle).uppercased()
   }
+  
+  private static let creationDateStyle = Date.VerbatimFormatStyle(
+    format: "\(day: .twoDigits) \(month: .abbreviated) \(year: .defaultDigits)",
+    locale: Locale(identifier: "en_US"),
+    timeZone: .current,
+    calendar: Calendar(identifier: .gregorian)
+  )
 }

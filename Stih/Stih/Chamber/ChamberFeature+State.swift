@@ -7,7 +7,7 @@ import Foundation
 
 extension ChamberFeature.State {
   var maskedWordIDs: Set<Poem.Word.ID> {
-    self.shouldHideSomeWords ? self.hiddenWordIDs : []
+    self.isHidingWords ? self.hiddenWordIDs : []
   }
 
   enum Playback: Equatable {
