@@ -10,6 +10,9 @@ import Foundation
 
 @Reducer
 struct StudioFeature {
+  @Dependency(\.date.now) var now
+  @Dependency(\.uuid) var uuid
+  
   init() {}
   
   // MARK: - State
@@ -93,11 +96,11 @@ struct StudioFeature {
   @discardableResult
   private func save(_ state: inout State) -> Poem? {
     guard let poem = Poem(
-      id: Poem.ID(rawValue: UUID()),
+      id: Poem.ID(rawValue: self.uuid()),
       title: state.poemTitle,
       author: state.poemAuthor,
       text: state.poemText,
-      createdAt: Date()
+      createdAt: self.now
     ) else { return nil }
     state.$poems.withLock { _ = $0.insert(poem, at: 0) }
     return poem

@@ -49,7 +49,9 @@ extension AppFeatureTests {
     ) {
       AppFeature()
     } withDependencies: {
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
       $0.defaultFileStorage = .inMemory
+      $0.uuid = .incrementing
       $0.withRandomNumberGenerator = WithRandomNumberGenerator(SystemRandomNumberGenerator())
     }
   }

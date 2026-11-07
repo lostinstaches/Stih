@@ -1,0 +1,56 @@
+import ComposableArchitecture
+import Foundation
+import Testing
+
+@testable import Stih
+
+@MainActor
+@Suite
+struct StudioFeatureTests {
+  @Test
+  func `saving puts the new poem first and hands it to the parent`() async throws {
+    // given
+    let existingPoem = try #require(
+      Poem(id: Poem.ID(rawValue: UUID(9)), title: "Hope", author: nil, text: "Hope", createdAt: Date(timeIntervalSince1970: 0))
+    )
+    let savedPoem = try #require(
+      Poem(
+        id: Poem.ID(rawValue: UUID(0)),
+        title: "Fire and Ice",
+        author: "Robert Frost",
+        text: "Some say the world will end in fire",
+        createdAt: Date(timeIntervalSince1970: 1_800_000_000)
+      )
+    )
+    let store = Self.makeStore(title: "Fire and Ice", author: "Robert Frost", text: "Some say the world will end in fire")
+    store.state.$poems.withLock { $0 = [existingPoem] }
+
+    // when / then
+    await store.send(.didTapSaveAndStart) {
+      $0.$poems.withLock { $0 = [savedPoem, existingPoem] }
+    }
+    await store.receive(.delegate(.handleSavedAndStart(savedPoem)))
+  }
+}
+
+// MARK: - Helpers
+
+extension StudioFeatureTests {
+  static func makeStore(title: String, author: String, text: String) -> TestStoreOf<StudioFeature> {
+    TestStore(
+      initialState: {
+        var state = StudioFeature.State()
+        state.poemTitle = title
+        state.poemAuthor = author
+        state.poemText = text
+        return state
+      }()
+    ) {
+      StudioFeature()
+    } withDependencies: {
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
+      $0.defaultFileStorage = .inMemory
+      $0.uuid = .incrementing
+    }
+  }
+}
