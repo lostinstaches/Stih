@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		F238D86A2D218F8C0027C433 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = F238D8692D218F8C0027C433 /* ComposableArchitecture */; };
-		F27EC6902D3D48D300574F9D /* PinLayout in Frameworks */ = {isa = PBXBuildFile; productRef = F27EC68F2D3D48D300574F9D /* PinLayout */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,7 +63,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F27EC6902D3D48D300574F9D /* PinLayout in Frameworks */,
 				F238D86A2D218F8C0027C433 /* ComposableArchitecture in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -132,7 +130,6 @@
 			name = Stih;
 			packageProductDependencies = (
 				F238D8692D218F8C0027C433 /* ComposableArchitecture */,
-				F27EC68F2D3D48D300574F9D /* PinLayout */,
 			);
 			productName = Stih;
 			productReference = F238D84C2D218DC70027C433 /* Stih.app */;
@@ -169,7 +166,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				F238D8682D218F8C0027C433 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
-				F29C69892D3D47B900023548 /* XCRemoteSwiftPackageReference "PinLayout" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F238D84D2D218DC70027C433 /* Products */;
@@ -507,14 +503,6 @@
 				minimumVersion = 1.16.0;
 			};
 		};
-		F29C69892D3D47B900023548 /* XCRemoteSwiftPackageReference "PinLayout" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/layoutBox/PinLayout";
-			requirement = {
-				kind = exactVersion;
-				version = 1.10.5;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -522,11 +510,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F238D8682D218F8C0027C433 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
 			productName = ComposableArchitecture;
-		};
-		F27EC68F2D3D48D300574F9D /* PinLayout */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F29C69892D3D47B900023548 /* XCRemoteSwiftPackageReference "PinLayout" */;
-			productName = PinLayout;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

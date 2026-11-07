@@ -6,6 +6,10 @@
 import Foundation
 
 extension ChamberFeature.State {
+  var maskedWordIDs: Set<Poem.Word.ID> {
+    self.shouldHideSomeWords ? self.hiddenWordIDs : []
+  }
+
   enum Playback: Equatable {
     case paused
     case playing

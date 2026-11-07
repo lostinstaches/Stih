@@ -132,14 +132,3 @@ struct ChamberFeature {
     return .cancel(id: CancelID.timer)
   }
 }
-
-extension ChamberFeature.State {
-  var poemFlowVM: PoemFlowVM {
-    .init(
-      lines: self.lines,
-      currentLineIndex: self.cursor.index,
-      shouldHideSomeWords: self.shouldHideSomeWords,
-      hiddenWordIDs: self.hiddenWordIDs
-    )
-  }
-}

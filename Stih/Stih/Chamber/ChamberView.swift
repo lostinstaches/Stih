@@ -55,8 +55,10 @@ struct ChamberView: View {
         
         FixedHeightSpacer(20)
         
-        PoemFlowSwiftUI(
-          model: self.store.poemFlowVM,
+        PoemLinesView(
+          lines: self.store.lines,
+          currentLineIndex: self.store.cursor.index,
+          maskedWordIDs: self.store.maskedWordIDs,
           didTapLine: { send(.didTapLine($0)) }
         )
         
@@ -168,21 +170,5 @@ struct ChamberView: View {
     } else {
       return StihColor.taupeGray
     }
-  }
-}
-
-
-struct PoemFlowSwiftUI: UIViewRepresentable {
-  let model: PoemFlowVM
-  let didTapLine: (Int) -> Void
-  
-  func makeUIView(context: Context) -> PoemFlowView {
-    let view = PoemFlowView()
-    view.didTapLine = self.didTapLine
-    return view
-  }
-  
-  func updateUIView(_ uiView: PoemFlowView, context: Context) {
-    uiView.model = self.model
   }
 }
