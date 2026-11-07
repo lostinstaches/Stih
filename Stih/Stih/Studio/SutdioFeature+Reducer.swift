@@ -47,6 +47,11 @@ struct StudioFeature {
     case didTapSaveAndReturn
     case didTapSaveAndStart
     case didTapOutsideInput
+    case delegate(Delegate)
+    
+    enum Delegate: Equatable {
+      case handleSavedAndStart(Poem)
+    }
   }
   
   // MARK: - Reducer Composition
@@ -58,15 +63,15 @@ struct StudioFeature {
       case .didTapBack:
         return .none
         
-      case .didTapSaveAndReturn, .didTapSaveAndStart:
-        guard let poem = Poem(
-          id: Poem.ID(rawValue: UUID()),
-          title: state.poemTitle,
-          author: state.poemAuthor,
-          text: state.poemText,
-          createdAt: Date()
-        ) else { return .none }
-        state.$poems.withLock { _ = $0.insert(poem, at: 0) }
+      case .didTapSaveAndReturn:
+        self.save(&state)
+        return .none
+        
+      case .didTapSaveAndStart:
+        guard let poem = self.save(&state) else { return .none }
+        return .send(.delegate(.handleSavedAndStart(poem)))
+        
+      case .delegate:
         return .none
         
       case .didTapOutsideInput:
@@ -83,6 +88,19 @@ struct StudioFeature {
         return .none
       }
     }
+  }
+  
+  @discardableResult
+  private func save(_ state: inout State) -> Poem? {
+    guard let poem = Poem(
+      id: Poem.ID(rawValue: UUID()),
+      title: state.poemTitle,
+      author: state.poemAuthor,
+      text: state.poemText,
+      createdAt: Date()
+    ) else { return nil }
+    state.$poems.withLock { _ = $0.insert(poem, at: 0) }
+    return poem
   }
 }
 

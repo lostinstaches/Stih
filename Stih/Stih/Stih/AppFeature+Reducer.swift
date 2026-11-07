@@ -69,8 +69,7 @@ struct AppFeature {
           state.path.pop(from: elementId)
           return .none
           
-        case .path(.element(id: _, action: .studio(.didTapSaveAndStart))):
-          guard let poem = state.poems.last else { return .none }
+        case .path(.element(id: _, action: .studio(.delegate(.handleSavedAndStart(let poem))))):
           state.path.append(.chamber(ChamberFeature.State(poem: poem)))
           return .none
           
