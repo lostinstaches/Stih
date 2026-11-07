@@ -8,17 +8,17 @@
 import ComposableArchitecture
 import SwiftUI
 
-public struct StudioView: View {
+struct StudioView: View {
   @Bindable var store: StoreOf<StudioFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
   @FocusState var focusedField: StudioFeature.State.Field?
   @State private var keyboardHeight: CGFloat = 0
   
-  public init(store: StoreOf<StudioFeature>) {
+  init(store: StoreOf<StudioFeature>) {
     self.store = store
   }
   
-  public var body: some View {
+  var body: some View {
     ZStack {
       StihColor.softIvory
       
@@ -143,6 +143,7 @@ public struct StudioView: View {
                 .background(StihColor.tomato)
                 .cornerRadius(10)
             }
+            .disabled(!self.store.canSave)
             
             Button(action: { self.store.send(.didTapSaveAndReturn) }) {
               Text("Save and Return")
@@ -157,7 +158,9 @@ public struct StudioView: View {
                     .stroke(StihColor.shadowBlack, lineWidth: 1)
                 )
             }
+            .disabled(!self.store.canSave)
           }
+          .opacity(self.store.canSave ? 1 : 0.4)
         }
         
         FixedHeightSpacer(self.safeAreaInsets.bottom + 10)

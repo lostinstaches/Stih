@@ -10,15 +10,15 @@
 import ComposableArchitecture
 import SwiftUI
 
-public struct LibraryView: View {
+struct LibraryView: View {
   @Bindable var store: StoreOf<LibraryFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
   
-  public init(store: StoreOf<LibraryFeature>) {
+  init(store: StoreOf<LibraryFeature>) {
     self.store = store
   }
   
-  public var body: some View {
+  var body: some View {
     ZStack {
       StihColor.softIvory
       

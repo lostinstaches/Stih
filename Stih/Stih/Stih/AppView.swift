@@ -8,10 +8,10 @@
 import ComposableArchitecture
 import SwiftUI
 
-public struct AppView: View {
+struct AppView: View {
   @Bindable var store: StoreOf<AppFeature>
   
-  public init(store: StoreOf<AppFeature>) {
+  init(store: StoreOf<AppFeature>) {
     self.store = store
   }
   
@@ -25,7 +25,7 @@ public struct AppView: View {
     }
   }
   
-  public var body: some View {
+  var body: some View {
     NavigationStack(path: self.$store.scope(state: \.path, action: \.path)) {
       self.rootView
     } destination: { store in

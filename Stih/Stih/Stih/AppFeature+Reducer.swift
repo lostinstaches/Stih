@@ -9,34 +9,34 @@ import ComposableArchitecture
 import Foundation
 
 @Reducer
-public struct AppFeature {
+struct AppFeature {
   @Reducer(state: .equatable)
-  public enum Path {
+  enum Path {
     case studio(StudioFeature)
     case chamber(ChamberFeature)
   }
   
   @ObservableState
-  public struct State: Equatable {
+  struct State: Equatable {
     var appDelegate: AppDelegateFeature.State
     var root: RootFeature.State
     var path: StackState<Path.State>
     @SharedReader(.poems) var poems
     
-    public init() {
+    init() {
       self.appDelegate = AppDelegateFeature.State()
       self.root = .library(LibraryFeature.State())
       self.path = .init()
     }
   }
   
-  public enum Action {
+  enum Action {
     case root(RootFeature.Action)
     case path(StackActionOf<Path>)
     case appDelegate(AppDelegateFeature.Action)
   }
   
-  public var body: some ReducerOf<Self> {
+  var body: some ReducerOf<Self> {
     CombineReducers {
       Scope(state: \AppFeature.State.appDelegate, action: /AppFeature.Action.appDelegate) {
         AppDelegateFeature()
@@ -91,17 +91,17 @@ public struct AppFeature {
 
 extension AppFeature {
   @Reducer
-  public struct RootFeature {
+  struct RootFeature {
     @ObservableState
-    public enum State: Equatable {
+    enum State: Equatable {
       case library(LibraryFeature.State)
     }
 
-    public enum Action: Equatable {
+    enum Action: Equatable {
       case library(LibraryFeature.Action)
     }
 
-    public var body: some ReducerOf<Self> {
+    var body: some ReducerOf<Self> {
       Scope(state: \.library, action: \.library) {
         LibraryFeature()
       }

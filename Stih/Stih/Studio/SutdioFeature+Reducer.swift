@@ -9,18 +9,22 @@ import ComposableArchitecture
 import Foundation
 
 @Reducer
-public struct StudioFeature {
-  public init() {}
+struct StudioFeature {
+  init() {}
   
   // MARK: - State
   
   @ObservableState
-  public struct State: Equatable {
+  struct State: Equatable {
     var poemTitle: String
     var poemAuthor: String
     var poemText: String
     var focusedField: Field?
     @Shared(.poems) var poems
+    
+    var canSave: Bool {
+      Poem.isValid(text: self.poemText)
+    }
     
     enum Field: String, Hashable {
       case poemTitle
@@ -28,7 +32,7 @@ public struct StudioFeature {
       case poemText
     }
     
-    public init() {
+    init() {
       self.poemTitle = ""
       self.poemAuthor = ""
       self.poemText = ""
@@ -37,7 +41,7 @@ public struct StudioFeature {
   
   // MARK: - Action
   
-  public enum Action: BindableAction, Equatable {
+  enum Action: BindableAction, Equatable {
     case binding(BindingAction<StudioFeature.State>)
     case didTapBack
     case didTapSaveAndReturn
@@ -47,19 +51,22 @@ public struct StudioFeature {
   
   // MARK: - Reducer Composition
   
-  public var body: some ReducerOf<Self> {
+  var body: some ReducerOf<Self> {
     BindingReducer()
     Reduce { state, action in
       switch action {
       case .didTapBack:
         return .none
         
-      case .didTapSaveAndReturn:
-        state.$poems.withLock { $0.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0) }
-        return .none
-        
-      case .didTapSaveAndStart:
-        state.$poems.withLock { $0.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0) }
+      case .didTapSaveAndReturn, .didTapSaveAndStart:
+        guard let poem = Poem(
+          id: Poem.ID(rawValue: UUID()),
+          title: state.poemTitle,
+          author: state.poemAuthor,
+          text: state.poemText,
+          createdAt: Date()
+        ) else { return .none }
+        state.$poems.withLock { _ = $0.insert(poem, at: 0) }
         return .none
         
       case .didTapOutsideInput:

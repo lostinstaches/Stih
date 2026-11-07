@@ -9,7 +9,18 @@ import ComposableArchitecture
 import Foundation
 
 extension SharedKey where Self == FileStorageKey<IdentifiedArrayOf<Poem>>.Default {
-  public static var poems: Self {
-    Self[.fileStorage(.documentsDirectory.appending(path: "poems.json")), default: []]
+  static var poems: Self {
+    let url = URL.documentsDirectory.appending(path: "poems.json")
+    return Self[
+      .fileStorage(
+        url,
+        decode: { data in
+          @Dependency(\.date.now) var now
+          return try PoemLibraryFile.poems(from: data, storedAt: url, now: now)
+        },
+        encode: { try PoemLibraryFile.data(from: $0) }
+      ),
+      default: []
+    ]
   }
 }

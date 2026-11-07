@@ -12,25 +12,25 @@ import Foundation
 // MARK: - ChamberFeature
 
 @Reducer
-public struct ChamberFeature {
-  public init() {}
+struct ChamberFeature {
+  init() {}
   
   // MARK: - State
   
   @ObservableState
-  public struct State: Equatable {
-    public var title: String
-    public var lines: [String]
-    public var currentLineIndex: Int = 0
-    public var scrollPosition: Int = 0
-    public var isPlaying: Bool
-    public var shouldHideSomeWords: Bool
-    public var potentialIndexesToHide: Set<Int> = []
+  struct State: Equatable {
+    var title: String
+    var lines: [String]
+    var currentLineIndex: Int = 0
+    var scrollPosition: Int = 0
+    var isPlaying: Bool
+    var shouldHideSomeWords: Bool
+    var potentialIndexesToHide: Set<Int> = []
     
-    public init(poem: Poem) {
+    init(poem: Poem) {
       self.isPlaying = false
       self.title = poem.title ?? "Untitled"
-      self.lines = poem.poemText.components(separatedBy: "\n").filter { $0 != "" }
+      self.lines = poem.lines.map { $0.words.map(\.text).joined(separator: " ") }
       self.shouldHideSomeWords = false
       self.potentialIndexesToHide = self.computePotentialIndexesToHide(for: self.lines)
     }
@@ -38,7 +38,7 @@ public struct ChamberFeature {
   
   // MARK: - Action
   
-  public enum Action: Equatable {
+  enum Action: Equatable {
     case didTapPlayButton
     case didTapNextButton
     case didTapPreviousButton
@@ -53,7 +53,7 @@ public struct ChamberFeature {
   
   // MARK: - Reducer
   
-  public var body: some ReducerOf<Self> {
+  var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
       case .didTapPlayButton:

@@ -9,32 +9,32 @@ import ComposableArchitecture
 import Foundation
 
 @Reducer
-public struct LibraryFeature {
-  public init() {}
+struct LibraryFeature {
+  init() {}
   
   // MARK: - State
   
   @ObservableState
-  public struct State: Equatable {
+  struct State: Equatable {
     @SharedReader(.poems) var poems
     
-    public init() {}
+    init() {}
   }
   
   // MARK: - Action
   
-  public enum Action: Equatable {
+  enum Action: Equatable {
     case didTapCreate
     case didTapOnPoem(Poem.ID)
   }
   
   // MARK: - Reducer Composition
   
-  public var body: some ReducerOf<Self> {
+  var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
       // Navigational matters happen in HOR
-      case .didTapOnPoem(let poemId):
+      case .didTapOnPoem:
         return .none
         
       // Navigational matters happen in HOR
@@ -60,6 +60,6 @@ extension Poem {
     let formatter = DateFormatter()
     formatter.dateFormat = "dd MMM yyyy"
     formatter.locale = Locale(identifier: "en_US")
-    return formatter.string(from: self.creationDate).uppercased()
+    return formatter.string(from: self.createdAt).uppercased()
   }
 }

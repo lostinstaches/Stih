@@ -8,15 +8,15 @@
 import SwiftUI
 import ComposableArchitecture
 
-public struct ChamberView: View {
+struct ChamberView: View {
   @Bindable var store: StoreOf<ChamberFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
   
-  public init(store: StoreOf<ChamberFeature>) {
+  init(store: StoreOf<ChamberFeature>) {
     self.store = store
   }
   
-  public var body: some View {
+  var body: some View {
     ZStack {
       StihColor.softIvory
       

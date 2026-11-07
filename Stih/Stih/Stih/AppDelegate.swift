@@ -25,16 +25,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @Reducer
-public struct AppDelegateFeature {
-  public struct State: Equatable {
-    public init() {}
+struct AppDelegateFeature {
+  struct State: Equatable {
+    init() {}
   }
 
-  public enum Action: Equatable {
+  enum Action: Equatable {
     case didFinishLaunching
   }
 
-  public var body: some ReducerOf<Self> {
+  var body: some ReducerOf<Self> {
     Reduce { _, action in
       switch action {
       case .didFinishLaunching:
