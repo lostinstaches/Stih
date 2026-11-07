@@ -11,16 +11,15 @@ import SwiftUI
 @ViewAction(for: StudioFeature.self)
 struct StudioView: View {
   @Bindable var store: StoreOf<StudioFeature>
-  @Environment(\.safeAreaInsets) private var safeAreaInsets
   @FocusState var focusedField: StudioFeature.State.Field?
-  @State private var keyboardHeight: CGFloat = 0
   
   var body: some View {
     ZStack {
       StihColor.softIvory
+        .ignoresSafeArea()
       
       VStack(spacing: 0) {
-        FixedHeightSpacer(self.safeAreaInsets.top + 20)
+        FixedHeightSpacer(20)
         
         ZStack {
           HStack {
@@ -115,11 +114,7 @@ struct StudioView: View {
               font: .poppins(size: 14, weight: .regular),
               textColor: UIColor(StihColor.shadowBlack)
             )
-            .frame(
-              maxHeight: self.store.focusedField == .poemText ?
-              UIScreen.main.bounds.height - keyboardHeight - safeAreaInsets.top - 150 :
-                UIScreen.main.bounds.height - 300
-            )
+            .frame(maxHeight: .infinity)
           }
           .overlay(
             RoundedRectangle(cornerRadius: 4)
@@ -127,7 +122,7 @@ struct StudioView: View {
           )
         }
         
-        Spacer(minLength: 20)
+        FixedHeightSpacer(20)
         
         if self.store.focusedField != .poemText {
           VStack(spacing: 12) {
@@ -160,28 +155,12 @@ struct StudioView: View {
           .opacity(self.store.canSave ? 1 : 0.4)
         }
         
-        FixedHeightSpacer(self.safeAreaInsets.bottom + 10)
+        FixedHeightSpacer(10)
       }
       .padding(.horizontal, 16)
     }
-    .ignoresSafeArea()
-    .onAppear {
-      setupKeyboardObservers()
-    }
     .onTapGesture {
       send(.didTapOutsideInput, animation: .default)
-    }
-  }
-  
-  private func setupKeyboardObservers() {
-    NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { notification in
-      if let keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
-        self.keyboardHeight = keyboardFrame.height
-      }
-    }
-    
-    NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in
-      self.keyboardHeight = 0
     }
   }
 }

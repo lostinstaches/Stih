@@ -13,14 +13,14 @@ import SwiftUI
 @ViewAction(for: LibraryFeature.self)
 struct LibraryView: View {
   let store: StoreOf<LibraryFeature>
-  @Environment(\.safeAreaInsets) private var safeAreaInsets
   
   var body: some View {
     ZStack {
       StihColor.softIvory
+        .ignoresSafeArea()
       
       VStack(spacing: 0) {
-        FixedHeightSpacer(self.safeAreaInsets.top + 12)
+        FixedHeightSpacer(12)
         
         Text("STIH")
           .foregroundColor(StihColor.shadowBlack).opacity(0.3)
@@ -108,10 +108,9 @@ struct LibraryView: View {
         .padding(.horizontal, 14)
         
         
-        FixedHeightSpacer(self.safeAreaInsets.bottom + 12)
+        FixedHeightSpacer(12)
       }
     }
-    .ignoresSafeArea()
   }
 }
 

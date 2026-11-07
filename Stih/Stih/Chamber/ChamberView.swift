@@ -11,14 +11,14 @@ import ComposableArchitecture
 @ViewAction(for: ChamberFeature.self)
 struct ChamberView: View {
   let store: StoreOf<ChamberFeature>
-  @Environment(\.safeAreaInsets) private var safeAreaInsets
   
   var body: some View {
     ZStack {
       StihColor.softIvory
+        .ignoresSafeArea()
       
       VStack(spacing: 0) {
-        FixedHeightSpacer(self.safeAreaInsets.top + 20)
+        FixedHeightSpacer(20)
         
         ZStack {
           HStack {
@@ -154,12 +154,9 @@ struct ChamberView: View {
             .cornerRadius(20)
           }
         }
-        
-        FixedHeightSpacer(self.safeAreaInsets.bottom)
       }
       .padding(.horizontal, 16)
     }
-    .ignoresSafeArea()
   }
   
   private func color(for index: Int, current: Int) -> Color {
