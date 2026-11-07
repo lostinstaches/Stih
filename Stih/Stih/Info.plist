@@ -4,6 +4,9 @@
 <dict>
 	<key>UIAppFonts</key>
 	<array>
+		<string>Literata-Italic.ttf</string>
+		<string>Literata.ttf</string>
+		<string>Oswald.ttf</string>
 		<string>LibreBaskerville-Bold.ttf</string>
 		<string>LibreBaskerville-Italic.ttf</string>
 		<string>LibreBaskerville-Regular.ttf</string>
