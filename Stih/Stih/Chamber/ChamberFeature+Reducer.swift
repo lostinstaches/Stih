@@ -20,19 +20,27 @@ struct ChamberFeature {
   @ObservableState
   struct State: Equatable {
     var title: String
-    var lines: [String]
+    var lines: [Poem.Line]
     var currentLineIndex: Int = 0
     var scrollPosition: Int = 0
     var isPlaying: Bool
     var shouldHideSomeWords: Bool
-    var potentialIndexesToHide: Set<Int> = []
+    let hiddenWordIDs: Set<Poem.Word.ID>
     
     init(poem: Poem) {
+      @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
       self.isPlaying = false
       self.title = poem.title ?? "Untitled"
-      self.lines = poem.lines.map { $0.words.map(\.text).joined(separator: " ") }
+      self.lines = poem.lines
       self.shouldHideSomeWords = false
-      self.potentialIndexesToHide = self.computePotentialIndexesToHide(for: self.lines)
+      self.hiddenWordIDs = withRandomNumberGenerator { generator in
+        Set(
+          poem.lines
+            .flatMap(\.words)
+            .filter { $0.id.index != 0 && $0.text.count > 3 && Bool.random(using: &generator) }
+            .map(\.id)
+        )
+      }
     }
   }
   
@@ -122,24 +130,7 @@ extension ChamberFeature.State {
       lines: self.lines,
       currentLineIndex: self.currentLineIndex,
       shouldHideSomeWords: self.shouldHideSomeWords,
-      potentialIndexesToHide: self.potentialIndexesToHide
+      hiddenWordIDs: self.hiddenWordIDs
     )
-  }
-  
-  private func computePotentialIndexesToHide(for lines: [String]) -> Set<Int> {
-    var answer: Set<Int> = []
-    var currentWord = 0
-    
-    for line in lines {
-      let words = line.components(separatedBy: " ")
-      for (index, word) in words.enumerated() {
-        // Skip the first word and very short words
-        if index != 0 && word.count > 3 && Bool.random() {
-          answer.insert(currentWord)
-        }
-        currentWord += 1
-      }
-    }
-    return answer
   }
 }

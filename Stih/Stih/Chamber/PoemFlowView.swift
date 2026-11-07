@@ -149,34 +149,6 @@ class PoemFlowView: UIView {
     self.collectionView.reloadData()
   }
   
-  private func calculateOptimalFontSize() -> CGFloat {
-    guard let model else { return 18 }
-    
-    let maxWidth = collectionView.bounds.width - 32
-    let maxFontSize: CGFloat = 22
-    let minFontSize: CGFloat = 10
-    
-    for fontSize in stride(from: maxFontSize, through: minFontSize, by: -1) {
-      let fitsAll = model.lines.allSatisfy { line in
-        let words = line.split(separator: " ")
-        let totalWordsWidth = words.reduce(0) { sum, word in
-          // Add 10% margin for each word
-          let wordWidth = (word as NSString).size(withAttributes: [.font: UIFont.poppins(size: fontSize, weight: .medium)]).width
-          return sum + wordWidth + (wordWidth / 10)
-        }
-        // Add spacing between words
-        let spacingWidth = CGFloat(words.count - 1) * 4 // minimumInteritemSpacing
-        return (totalWordsWidth + spacingWidth) <= maxWidth
-      }
-      
-      if fitsAll {
-        return fontSize
-      }
-    }
-    
-    return minFontSize
-  }
-  
   private func scrollToCurrentLine() {
     guard let currentIndex = model?.currentLineIndex, currentIndex < collectionView.numberOfSections else { return }
     let indexPath = IndexPath(item: 0, section: currentIndex)
@@ -210,9 +182,9 @@ extension PoemFlowView: UICollectionViewDelegateFlowLayout {
   
   func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
     guard let model else { return .zero }
-    let word = model.lines[indexPath.section].split(separator: " ")[indexPath.item]
+    let word = model.lines[indexPath.section].words[indexPath.item]
     let font = UIFont.poppins(size: 16, weight: .medium)
-    let size = (word as NSString).size(withAttributes: [.font: font])
+    let size = (word.text as NSString).size(withAttributes: [.font: font])
     
     let proportionalMargin = size.width / 10
     return CGSize(width: size.width + proportionalMargin, height: size.height + 8)
@@ -231,7 +203,7 @@ extension PoemFlowView: UICollectionViewDataSource {
   
   func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
     guard let model else { return 0 }
-    return model.lines[section].split(separator: " ").count
+    return model.lines[section].words.count
   }
   
   func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -239,7 +211,7 @@ extension PoemFlowView: UICollectionViewDataSource {
           let cell = collectionView.dequeueReusableCell(withReuseIdentifier: PoemFlowCell.reuseIdentifier, for: indexPath) as? PoemFlowCell
     else { return UICollectionViewCell() }
           
-    let word = model.lines[indexPath.section].split(separator: " ")[indexPath.item]
+    let word = model.lines[indexPath.section].words[indexPath.item]
     
     var associatedLinePosition: LinePosition {
       guard indexPath.section != model.currentLineIndex else { return .current }
@@ -247,9 +219,9 @@ extension PoemFlowView: UICollectionViewDataSource {
     }
     
     cell.model = .init(
-      word: String(word),
+      word: word.text,
       associatedLinePosition: associatedLinePosition,
-      shouldHide: model.shouldHideSomeWords && model.potentialIndexesToHide.contains(indexPath.item)
+      shouldHide: model.shouldHideSomeWords && model.hiddenWordIDs.contains(word.id)
     )
     return cell
   }
@@ -257,10 +229,10 @@ extension PoemFlowView: UICollectionViewDataSource {
 
 // MARK: - View Model
 struct PoemFlowVM: Equatable {
-  let lines: [String]
+  let lines: [Poem.Line]
   let currentLineIndex: Int
   let shouldHideSomeWords: Bool
-  let potentialIndexesToHide: Set<Int>
+  let hiddenWordIDs: Set<Poem.Word.ID>
 }
 
 // MARK: - String Extension
