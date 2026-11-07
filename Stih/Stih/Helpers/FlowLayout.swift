@@ -29,6 +29,20 @@ struct FlowLayout: Layout {
     }
   }
 
+  func explicitAlignment(
+    of guide: VerticalAlignment,
+    in bounds: CGRect,
+    proposal: ProposedViewSize,
+    subviews: Subviews,
+    cache: inout Void
+  ) -> CGFloat? {
+    guard guide == .firstTextBaseline, let row = self.rows(for: subviews, width: bounds.width).first, let index = row.indices.first else {
+      return nil
+    }
+    let dimensions = subviews[index].dimensions(in: .unspecified)
+    return bounds.minY + row.height - dimensions.height + dimensions[.firstTextBaseline]
+  }
+
   private func rows(for subviews: Subviews, width: CGFloat) -> [Row] {
     var rows: [Row] = []
     var current = Row(indices: [], width: 0, height: 0)

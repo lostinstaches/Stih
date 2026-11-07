@@ -18,8 +18,8 @@ struct AppFlowTests {
     await store.skipReceivedActions()
 
     // then
-    let chamber = try #require(store.state.path.last?.chamber)
-    #expect(chamber.title == "Fire and Ice")
+    let revisit = try #require(store.state.path.last?.revisit)
+    #expect(revisit.poem.title == "Fire and Ice")
   }
 }
 

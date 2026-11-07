@@ -27,7 +27,7 @@ struct AppFlow {
   
   @Reducer
   enum Path {
-    case chamber(ChamberFeature)
+    case revisit(RevisitFeature)
     case studio(StudioFeature)
   }
   
@@ -51,8 +51,8 @@ struct AppFlow {
         return .none
 
       case .today(.delegate(.didSelectPoem(let id))):
-        guard let poem = state.today.poems[id: id] else { return .none }
-        state.path.append(.chamber(ChamberFeature.State(poem: poem)))
+        guard let poem = state.today.poems[id: id], let index = state.today.poems.index(id: id) else { return .none }
+        state.path.append(.revisit(RevisitFeature.State(poem: poem, number: index + 1)))
         return .none
 
       case .today(.delegate(.didTapSettings)):
@@ -63,10 +63,11 @@ struct AppFlow {
         return .none
         
       case .path(.element(id: _, action: .studio(.delegate(.didSaveAndStart(let poem))))):
-        state.path.append(.chamber(ChamberFeature.State(poem: poem)))
+        state.path.append(.revisit(RevisitFeature.State(poem: poem, number: state.today.poems.count)))
         return .none
-        
-      case .path(.element(id: _, action: .chamber(.delegate(.didClose)))):
+
+      case .path(.element(id: _, action: .revisit(.delegate(.didClose)))),
+        .path(.element(id: _, action: .revisit(.delegate(.didFinish)))):
         state.path.removeAll()
         return .none
         

@@ -17,8 +17,8 @@ struct AppFlowView: View {
         .toolbar(.hidden)
     } destination: { pathStore in
       switch pathStore.case {
-      case .chamber(let store):
-        ChamberView(store: store)
+      case .revisit(let store):
+        RevisitView(store: store)
           .toolbar(.hidden)
         
       case .studio(let store):
