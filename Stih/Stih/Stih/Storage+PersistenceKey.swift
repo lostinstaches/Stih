@@ -8,8 +8,8 @@
 import ComposableArchitecture
 import Foundation
 
-extension PersistenceKey where Self == PersistenceKeyDefault<FileStorageKey<IdentifiedArrayOf<Poem>>> {
+extension SharedKey where Self == FileStorageKey<IdentifiedArrayOf<Poem>>.Default {
   public static var poems: Self {
-    PersistenceKeyDefault(.fileStorage(.documentsDirectory.appending(path: "poems.json")), [])
+    Self[.fileStorage(.documentsDirectory.appending(path: "poems.json")), default: []]
   }
 }

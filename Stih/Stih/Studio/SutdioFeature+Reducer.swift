@@ -55,11 +55,11 @@ public struct StudioFeature {
         return .none
         
       case .didTapSaveAndReturn:
-        state.poems.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0)
+        state.$poems.withLock { $0.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0) }
         return .none
         
       case .didTapSaveAndStart:
-        state.poems.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0)
+        state.$poems.withLock { $0.insert(.init(title: state.poemTitle, author: state.poemAuthor, poemText: state.poemText), at: 0) }
         return .none
         
       case .didTapOutsideInput:
