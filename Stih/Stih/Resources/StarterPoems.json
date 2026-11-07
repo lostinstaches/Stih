@@ -1,0 +1,37 @@
+[
+  {
+    "id": "5D7A2C10-0000-4000-8000-000000000001",
+    "title": "К ***",
+    "author": "Александр Пушкин",
+    "text": "Я помню чудное мгновенье:\nПередо мной явилась ты,\nКак мимолетное виденье,\nКак гений чистой красоты.\n\nВ томленьях грусти безнадежной,\nВ тревогах шумной суеты,\nЗвучал мне долго голос нежный\nИ снились милые черты.\n\nШли годы. Бурь порыв мятежный\nРассеял прежние мечты,\nИ я забыл твой голос нежный,\nТвои небесные черты.\n\nВ глуши, во мраке заточенья\nТянулись тихо дни мои\nБез божества, без вдохновенья,\nБез слез, без жизни, без любви.\n\nДуше настало пробужденье:\nИ вот опять явилась ты,\nКак мимолетное виденье,\nКак гений чистой красоты.\n\nИ сердце бьется в упоенье,\nИ для него воскресли вновь\nИ божество, и вдохновенье,\nИ жизнь, и слезы, и любовь.",
+    "isPreselected": true
+  },
+  {
+    "id": "5D7A2C10-0000-4000-8000-000000000002",
+    "title": "Послушайте!",
+    "author": "Владимир Маяковский",
+    "text": "Послушайте!\nВедь, если звезды зажигают —\nзначит — это кому-нибудь нужно?\nЗначит — кто-то хочет, чтобы они были?\nЗначит — кто-то называет эти плево́чки\nжемчужиной?\nИ, надрываясь\nв метелях полу́денной пыли,\nврывается к Богу,\nбоится, что опоздал,\nплачет,\nцелует ему жилистую руку,\nпросит —\nчтоб обязательно была звезда! —\nклянется —\nне перенесет эту беззвездную муку!\nА после\nходит тревожный,\nно спокойный наружно.\nГоворит кому-то:\n«Ведь теперь тебе ничего?\nНе страшно?\nДа?!»\nПослушайте!\nВедь, если звезды\nзажигают —\nзначит — это кому-нибудь нужно?\nЗначит — это необходимо,\nчтобы каждый вечер\nнад крышами\nзагоралась хоть одна звезда?!",
+    "isPreselected": false
+  },
+  {
+    "id": "5D7A2C10-0000-4000-8000-000000000003",
+    "title": "L'infinito",
+    "author": "Giacomo Leopardi",
+    "text": "Sempre caro mi fu quest’ermo colle,\ne questa siepe, che da tanta parte\ndell’ultimo orizzonte il guardo esclude.\nMa, sedendo e mirando, interminati\nspazi di là da quella, e sovrumani\nsilenzi, e profondissima quiete\nio nel pensier mi fingo; ove per poco\nil cor non si spaura. E come il vento\nodo stormir tra queste piante, io quello\ninfinito silenzio a questa voce\nvo comparando: e mi sovvien l’eterno,\ne le morte stagioni, e la presente\ne viva, e il suon di lei. Così tra questa\nimmensità s’annega il pensier mio;\ne il naufragar m’è dolce in questo mare.",
+    "isPreselected": true
+  },
+  {
+    "id": "5D7A2C10-0000-4000-8000-000000000004",
+    "title": "Hope is the thing with feathers",
+    "author": "Emily Dickinson",
+    "text": "Hope is the thing with feathers\nThat perches in the soul,\nAnd sings the tune without the words,\nAnd never stops at all,\n\nAnd sweetest in the gale is heard;\nAnd sore must be the storm\nThat could abash the little bird\nThat kept so many warm.\n\nI've heard it in the chillest land,\nAnd on the strangest sea;\nYet, never, in extremity,\nIt asked a crumb of me.",
+    "isPreselected": true
+  },
+  {
+    "id": "5D7A2C10-0000-4000-8000-000000000005",
+    "title": "Мне нравится, что Вы больны не мной",
+    "author": "Марина Цветаева",
+    "text": "Мне нравится, что Вы больны не мной,\nМне нравится, что я больна не Вами,\nЧто никогда тяжёлый шар земной\nНе уплывёт под нашими ногами.\nМне нравится, что можно быть смешной —\nРаспущенной — и не играть словами,\nИ не краснеть удушливой волной,\nСлегка соприкоснувшись рукавами.\n\nМне нравится ещё, что Вы при мне\nСпокойно обнимаете другую,\nНе прочите мне в адовом огне\nГореть за то, что я не Вас целую.\nЧто имя нежное моё, мой нежный, не\nУпоминаете ни днём, ни ночью — всуе…\nЧто никогда в церковной тишине\nНе пропоют над нами: аллилуйя!\n\nСпасибо Вам и сердцем и рукой\nЗа то, что Вы меня — не зная сами! —\nТак любите: за мой ночной покой,\nЗа редкость встреч закатными часами,\nЗа наши не-гулянья под луной,\nЗа солнце не у нас над головами,\nЗа то, что Вы больны — увы! — не мной,\nЗа то, что я больна — увы! — не Вами!",
+    "isPreselected": false
+  }
+]

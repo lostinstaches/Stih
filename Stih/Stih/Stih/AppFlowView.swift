@@ -26,6 +26,17 @@ struct AppFlowView: View {
       StudioView(store: store)
         .presentationDragIndicator(.visible)
     }
+    .fullScreenCover(item: self.$store.scope(state: \.destination?.onboarding, action: \.destination.onboarding)) { store in
+      OnboardingView(store: store)
+    }
+    .sheet(isPresented: Binding(get: { self.store.destination == .howItWorks }, set: { _ in self.store.send(.destination(.dismiss)) })) {
+      ScrollView {
+        HowItWorksView()
+          .padding(Constants.howItWorksInset)
+      }
+      .background(StihColor.cream)
+      .presentationDragIndicator(.visible)
+    }
     .sheet(item: self.$store.scope(state: \.destination?.reminderPrompt, action: \.destination.reminderPrompt)) { store in
       ReminderPromptView(store: store)
     }
@@ -33,5 +44,9 @@ struct AppFlowView: View {
       SettingsView(store: store)
         .presentationDragIndicator(.visible)
     }
+  }
+
+  private enum Constants {
+    static let howItWorksInset: CGFloat = 24
   }
 }

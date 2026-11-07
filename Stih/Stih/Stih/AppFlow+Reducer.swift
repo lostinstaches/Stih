@@ -21,12 +21,16 @@ struct AppFlow {
     var today: TodayFeature.State
     var path: StackState<Path.State>
     @Presents var destination: Destination.State?
+    @Shared(.hasSeenOnboarding) var hasSeenOnboarding
     @Shared(.hasSeenReminderPrompt) var hasSeenReminderPrompt
     @Shared(.reminder) var reminder
 
     init() {
       self.today = TodayFeature.State()
       self.path = StackState()
+      if !self.hasSeenOnboarding, self.today.poems.isEmpty {
+        self.destination = .onboarding(OnboardingFeature.State(starters: StarterPoem.all))
+      }
     }
   }
 
@@ -41,6 +45,9 @@ struct AppFlow {
 
   @Reducer
   enum Destination {
+    @ReducerCaseIgnored
+    case howItWorks
+    case onboarding(OnboardingFeature)
     case reminderPrompt(ReminderPromptFeature)
     case settings(SettingsFeature)
     case studio(StudioFeature)
@@ -75,9 +82,14 @@ struct AppFlow {
         state.destination = .settings(SettingsFeature.State())
         return .none
 
+      case .destination(.presented(.settings(.delegate(.didTapHowItWorks)))):
+        state.destination = .howItWorks
+        return .none
+
       case .destination(.presented(.studio(.delegate(.didClose)))),
         .destination(.presented(.settings(.delegate(.didClose)))),
-        .destination(.presented(.reminderPrompt(.delegate(.didFinish)))):
+        .destination(.presented(.reminderPrompt(.delegate(.didFinish)))),
+        .destination(.presented(.onboarding(.delegate(.didFinish)))):
         state.destination = nil
         return .none
 

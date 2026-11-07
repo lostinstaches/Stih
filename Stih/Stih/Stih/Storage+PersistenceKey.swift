@@ -43,3 +43,9 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
     Self[.appStorage("hasSeenReminderPrompt"), default: false]
   }
 }
+
+extension SharedKey where Self == AppStorageKey<Bool>.Default {
+  static var hasSeenOnboarding: Self {
+    Self[.appStorage("hasSeenOnboarding"), default: false]
+  }
+}
