@@ -10,6 +10,10 @@ import Foundation
 
 @Reducer
 struct AppFlow {
+  @Dependency(\.calendar) var calendar
+  @Dependency(\.date.now) var now
+  @Dependency(\.notificationService) var notificationService
+
   // MARK: - State
 
   @ObservableState
@@ -17,6 +21,8 @@ struct AppFlow {
     var today: TodayFeature.State
     var path: StackState<Path.State>
     @Presents var destination: Destination.State?
+    @Shared(.hasSeenReminderPrompt) var hasSeenReminderPrompt
+    @Shared(.reminder) var reminder
 
     init() {
       self.today = TodayFeature.State()
@@ -35,6 +41,7 @@ struct AppFlow {
 
   @Reducer
   enum Destination {
+    case reminderPrompt(ReminderPromptFeature)
     case settings(SettingsFeature)
     case studio(StudioFeature)
   }
@@ -69,7 +76,8 @@ struct AppFlow {
         return .none
 
       case .destination(.presented(.studio(.delegate(.didClose)))),
-        .destination(.presented(.settings(.delegate(.didClose)))):
+        .destination(.presented(.settings(.delegate(.didClose)))),
+        .destination(.presented(.reminderPrompt(.delegate(.didFinish)))):
         state.destination = nil
         return .none
 
@@ -78,9 +86,21 @@ struct AppFlow {
         state.path.append(.revisit(RevisitFeature.State(poem: poem, number: state.today.poems.count)))
         return .none
 
-      case .path(.element(id: _, action: .revisit(.delegate(.didClose)))),
-        .path(.element(id: _, action: .revisit(.delegate(.didFinish)))):
+      case .path(.element(id: _, action: .revisit(.delegate(.didClose)))):
         state.path.removeAll()
+        return .none
+
+      case .path(.element(id: _, action: .revisit(.delegate(.didFinish)))):
+        state.path.removeAll()
+        if let time = state.reminder {
+          let body = state.today.poems.reminderBody(today: Day(self.now, calendar: self.calendar))
+          return .run { [notificationService = self.notificationService] _ in
+            await notificationService.scheduleDailyReminder(time, body)
+          }
+        }
+        guard !state.hasSeenReminderPrompt else { return .none }
+        state.$hasSeenReminderPrompt.withLock { $0 = true }
+        state.destination = .reminderPrompt(ReminderPromptFeature.State())
         return .none
 
       case .today, .path, .destination:

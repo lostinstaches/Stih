@@ -22,6 +22,28 @@ struct AppFlowTests {
     let revisit = try #require(store.state.path.last?.revisit)
     #expect(revisit.poem.title == "Fire and Ice")
   }
+
+  @Test
+  func `the reminder prompt follows the first finished revisit and never again`() async throws {
+    // given
+    let store = try Self.makeStore(draftTitle: "Fire and Ice", draftText: "Some say the world will end in fire")
+    store.exhaustivity = .off
+    await store.send(.destination(.presented(.studio(.view(.didTapSaveAndStart)))))
+    await store.skipReceivedActions()
+    let revisitID = try #require(store.state.path.ids.last)
+
+    // when
+    await store.send(.path(.element(id: revisitID, action: .revisit(.delegate(.didFinish)))))
+    await store.send(.destination(.presented(.reminderPrompt(.view(.didTapNotNow)))))
+    await store.skipReceivedActions()
+    await store.send(.today(.delegate(.didSelectPoem(Poem.ID(rawValue: UUID(0))))))
+    let secondRevisitID = try #require(store.state.path.ids.last)
+    await store.send(.path(.element(id: secondRevisitID, action: .revisit(.delegate(.didFinish)))))
+
+    // then
+    #expect(store.state.destination == nil)
+    #expect(store.state.hasSeenReminderPrompt)
+  }
 }
 
 // MARK: - Helpers
@@ -53,6 +75,7 @@ extension AppFlowTests {
     } withDependencies: {
       $0.calendar = Day.utc
       $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
+      $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
       $0.defaultFileStorage = .inMemory
       $0.uuid = .incrementing
       $0.withRandomNumberGenerator = WithRandomNumberGenerator(SystemRandomNumberGenerator())

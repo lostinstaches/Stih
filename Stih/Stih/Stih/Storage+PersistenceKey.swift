@@ -37,3 +37,9 @@ extension SharedKey where Self == AppStorageKey<ReminderTime?> {
     .appStorage("reminder")
   }
 }
+
+extension SharedKey where Self == AppStorageKey<Bool>.Default {
+  static var hasSeenReminderPrompt: Self {
+    Self[.appStorage("hasSeenReminderPrompt"), default: false]
+  }
+}

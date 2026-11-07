@@ -26,6 +26,9 @@ struct AppFlowView: View {
       StudioView(store: store)
         .presentationDragIndicator(.visible)
     }
+    .sheet(item: self.$store.scope(state: \.destination?.reminderPrompt, action: \.destination.reminderPrompt)) { store in
+      ReminderPromptView(store: store)
+    }
     .sheet(item: self.$store.scope(state: \.destination?.settings, action: \.destination.settings)) { store in
       SettingsView(store: store)
         .presentationDragIndicator(.visible)

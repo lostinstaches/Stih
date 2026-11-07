@@ -10,6 +10,7 @@ import Foundation
 struct SettingsFeature {
   @Dependency(\.calendar) var calendar
   @Dependency(\.date.now) var now
+  @Dependency(\.notificationService) var notificationService
   @Dependency(\.openURL) var openURL
 
   // MARK: - State
@@ -46,6 +47,7 @@ struct SettingsFeature {
     case view(View)
     case delegate(Delegate)
     case destination(PresentationAction<Destination.Action>)
+    case handleReminderAuthorized(ReminderTime)
 
     enum View: Equatable {
       case didTapDone
@@ -107,11 +109,22 @@ struct SettingsFeature {
 
       case .view(.didTapTurnOffReminder):
         state.$reminder.withLock { $0 = nil }
-        return .none
+        return .run { [notificationService = self.notificationService] _ in
+          await notificationService.cancelDailyReminder()
+        }
 
       case .view(.didSelectReminder(let time)):
+        return .run { [notificationService = self.notificationService] send in
+          guard await notificationService.requestAuthorization() else { return }
+          await send(.handleReminderAuthorized(time))
+        }
+
+      case .handleReminderAuthorized(let time):
         state.$reminder.withLock { $0 = time }
-        return .none
+        let body = state.poems.reminderBody(today: Day(self.now, calendar: self.calendar))
+        return .run { [notificationService = self.notificationService] _ in
+          await notificationService.scheduleDailyReminder(time, body)
+        }
 
       case .destination(.presented(.alert(.didConfirmReset))):
         let today = Day(self.now, calendar: self.calendar)
