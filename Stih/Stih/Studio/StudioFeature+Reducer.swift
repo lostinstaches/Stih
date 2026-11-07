@@ -21,7 +21,6 @@ struct StudioFeature {
     var poemTitle: String
     var poemAuthor: String
     var poemText: String
-    var focusedField: Field?
     @Shared(.poems) var poems
     
     init() {
@@ -39,9 +38,8 @@ struct StudioFeature {
     
     enum View: BindableAction, Equatable {
       case binding(BindingAction<State>)
-      case didTapBack
-      case didTapOutsideInput
-      case didTapSaveAndReturn
+      case didTapCancel
+      case didTapSave
       case didTapSaveAndStart
     }
     
@@ -57,14 +55,10 @@ struct StudioFeature {
     BindingReducer(action: \.view)
     Reduce { state, action in
       switch action {
-      case .view(.didTapBack):
+      case .view(.didTapCancel):
         return .send(.delegate(.didClose))
-        
-      case .view(.didTapOutsideInput):
-        state.focusedField = nil
-        return .none
-        
-      case .view(.didTapSaveAndReturn):
+
+      case .view(.didTapSave):
         guard self.save(&state) != nil else { return .none }
         return .send(.delegate(.didClose))
         

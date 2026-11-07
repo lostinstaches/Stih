@@ -6,13 +6,11 @@
 import Foundation
 
 extension StudioFeature.State {
-  enum Field: Hashable {
-    case poemTitle
-    case poemAuthor
-    case poemText
-  }
-  
   var canSave: Bool {
     Poem.isValid(text: self.poemText)
+  }
+
+  var hasDraft: Bool {
+    !(self.poemTitle + self.poemAuthor + self.poemText).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
 }

@@ -14,10 +14,11 @@ struct AppFlowTests {
     store.exhaustivity = .off
 
     // when
-    await store.send(.path(.element(id: 0, action: .studio(.view(.didTapSaveAndStart)))))
+    await store.send(.destination(.presented(.studio(.view(.didTapSaveAndStart)))))
     await store.skipReceivedActions()
 
     // then
+    #expect(store.state.destination == nil)
     let revisit = try #require(store.state.path.last?.revisit)
     #expect(revisit.poem.title == "Fire and Ice")
   }
@@ -44,7 +45,7 @@ extension AppFlowTests {
         studio.poemText = draftText
         studio.$poems.withLock { $0 = [existingPoem] }
         var state = AppFlow.State()
-        state.path.append(.studio(studio))
+        state.destination = .studio(studio)
         return state
       }()
     ) {

@@ -20,11 +20,15 @@ struct AppFlowView: View {
       case .revisit(let store):
         RevisitView(store: store)
           .toolbar(.hidden)
-        
-      case .studio(let store):
-        StudioView(store: store)
-          .toolbar(.hidden)
       }
+    }
+    .sheet(item: self.$store.scope(state: \.destination?.studio, action: \.destination.studio)) { store in
+      StudioView(store: store)
+        .presentationDragIndicator(.visible)
+    }
+    .sheet(item: self.$store.scope(state: \.destination?.settings, action: \.destination.settings)) { store in
+      SettingsView(store: store)
+        .presentationDragIndicator(.visible)
     }
   }
 }

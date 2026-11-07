@@ -11,228 +11,86 @@ import SwiftUI
 @ViewAction(for: StudioFeature.self)
 struct StudioView: View {
   @Bindable var store: StoreOf<StudioFeature>
-  @FocusState var focusedField: StudioFeature.State.Field?
-  
-  var body: some View {
-    ZStack {
-      StihColor.softIvory
-        .ignoresSafeArea()
-      
-      VStack(spacing: 0) {
-        FixedHeightSpacer(20)
-        
-        ZStack {
-          HStack {
-            Button(action: { send(.didTapBack) }) {
-              ZStack {
-                Circle()
-                  .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
-                  .background {
-                    Circle()
-                      .fill(.clear)
-                  }
-                  .frame(width: 40, height: 40)
-                
-                Image(systemName: "arrow.left")
-                  .font(.system(size: 16, weight: .medium))
-                  .foregroundColor(StihColor.shadowBlack)
-              }
-            }
-            .accessibilityLabel("Back")
-            
-            Spacer()
-          }
-          
-          Text("POEM STUDIO")
-            .font(.poppins(size: 16, weight: .medium))
-            .foregroundColor(StihColor.shadowBlack).opacity(0.3)
-        }
-        
-        FixedHeightSpacer(20)
-        VStack(alignment: .leading, spacing: 16) {
-          
-          if self.store.focusedField != .poemText {
-            ZStack(alignment: .leading) {
-              if self.store.poemTitle.isEmpty && self.store.focusedField != .poemTitle {
-                Text("Enter poem title...")
-                  .font(.poppins(size: 14, weight: .regular))
-                  .foregroundColor(StihColor.shadowBlack.opacity(0.4))
-                  .padding(.all, 16)
-              }
-              
-              TextField("", text: self.$store.poemTitle)
-                .font(.poppins(size: 14, weight: .regular))
-                .foregroundColor(StihColor.shadowBlack)
-                .padding(16)
-                .background(Color.clear)
-                .focused(self.$focusedField, equals: .poemTitle)
-                .bind(self.$store.focusedField, to: self.$focusedField)
-                .submitLabel(.done)
-                .overlay(
-                  RoundedRectangle(cornerRadius: 4)
-                    .stroke(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
-                )
-            }
-            
-            ZStack(alignment: .leading) {
-              if self.store.poemAuthor.isEmpty && self.store.focusedField != .poemAuthor {
-                Text("Author...")
-                  .font(.poppins(size: 14, weight: .regular))
-                  .foregroundColor(StihColor.shadowBlack.opacity(0.4))
-                  .padding(.all, 16)
-              }
-              
-              TextField("", text: self.$store.poemAuthor)
-                .font(.poppins(size: 14, weight: .regular))
-                .foregroundColor(StihColor.shadowBlack)
-                .padding(16)
-                .background(Color.clear)
-                .focused(self.$focusedField, equals: .poemAuthor)
-                .bind(self.$store.focusedField, to: self.$focusedField)
-                .submitLabel(.done)
-                .overlay(
-                  RoundedRectangle(cornerRadius: 4)
-                    .stroke(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
-                )
-            }
-          }
-          
-          ZStack(alignment: .topLeading) {
-            if self.store.poemText.isEmpty && self.store.focusedField != .poemText {
-              Text("Paste here your poem text...")
-                .font(.poppins(size: 14, weight: .regular))
-                .foregroundColor(StihColor.shadowBlack.opacity(0.4))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 20)
-            }
-            
-            StihTextEditor(
-              text: self.$store.poemText,
-              isFocused: Binding(
-                get: { self.store.focusedField == .poemText },
-                set: { if $0 { self.store.focusedField = .poemText } else { self.store.focusedField = nil } }
-              ),
-              font: .poppins(size: 14, weight: .regular),
-              textColor: UIColor(StihColor.shadowBlack)
-            )
-            .frame(maxHeight: .infinity)
-          }
-          .overlay(
-            RoundedRectangle(cornerRadius: 4)
-              .stroke(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
-          )
-        }
-        
-        FixedHeightSpacer(20)
-        
-        if self.store.focusedField != .poemText {
-          VStack(spacing: 12) {
-            Button(action: { send(.didTapSaveAndStart) }) {
-              Text("Save and Start Practicing")
-                .font(.poppins(size: 16, weight: .medium))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(StihColor.tomato)
-                .cornerRadius(10)
-            }
-            .disabled(!self.store.canSave)
-            
-            Button(action: { send(.didTapSaveAndReturn) }) {
-              Text("Save and Return")
-                .font(.poppins(size: 16, weight: .medium))
-                .foregroundColor(StihColor.shadowBlack)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(.clear)
-                .cornerRadius(10)
-                .overlay(
-                  RoundedRectangle(cornerRadius: 10)
-                    .stroke(StihColor.shadowBlack, lineWidth: 1)
-                )
-            }
-            .disabled(!self.store.canSave)
-          }
-          .opacity(self.store.canSave ? 1 : 0.4)
-        }
-        
-        FixedHeightSpacer(10)
-      }
-      .padding(.horizontal, 16)
-    }
-    .onTapGesture {
-      send(.didTapOutsideInput, animation: .default)
-    }
-  }
-}
 
-struct StihTextEditor: UIViewRepresentable {
-  @Binding var text: String
-  @Binding var isFocused: Bool
-  let font: UIFont
-  let textColor: UIColor
-  
-  func makeUIView(context: Context) -> UITextView {
-    let textView = UITextView()
-    textView.delegate = context.coordinator
-    textView.font = font
-    textView.textColor = textColor
-    textView.backgroundColor = .clear
-    textView.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
-    textView.isScrollEnabled = true
-    textView.alwaysBounceVertical = true
-    
-    let toolbar = UIToolbar()
-    toolbar.sizeToFit()
-    let flexSpace = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-    let doneButton = UIBarButtonItem(title: "Done", style: .done, target: context.coordinator, action: #selector(Coordinator.doneButtonTapped))
-    toolbar.items = [flexSpace, doneButton]
-    textView.inputAccessoryView = toolbar
-    
-    return textView
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      SheetHeader(
+        title: "New poem",
+        leading: SheetHeader.Item(title: "Cancel", isEnabled: true, action: { send(.didTapCancel) }),
+        trailing: SheetHeader.Item(title: "Save", isEnabled: self.store.canSave, action: { send(.didTapSave) })
+      )
+
+      FixedHeightSpacer(Constants.sectionGap)
+
+      self.field(label: "TITLE", text: self.$store.poemTitle)
+
+      FixedHeightSpacer(Constants.sectionGap)
+
+      self.field(label: "AUTHOR", text: self.$store.poemAuthor)
+
+      FixedHeightSpacer(Constants.sectionGap)
+
+      Text("POEM")
+        .font(.oswald(.regular, size: Constants.labelSize, relativeTo: .caption))
+        .tracking(Constants.labelTracking)
+        .accessibilityHidden(true)
+
+      FixedHeightSpacer(Constants.labelToField)
+
+      TextEditor(text: self.$store.poemText)
+        .font(.literata(.regular, size: Constants.fieldSize, relativeTo: .body))
+        .lineSpacing(Constants.verseLineSpacing)
+        .scrollContentBackground(.hidden)
+        .padding(Constants.editorInset)
+        .background(StihColor.paper)
+        .overlay(Rectangle().strokeBorder(StihColor.ink, lineWidth: Constants.borderWidth))
+        .accessibilityLabel("Poem")
+
+      FixedHeightSpacer(Constants.sectionGap)
+
+      Button("Save and start") { send(.didTapSaveAndStart) }
+        .buttonStyle(BlockButtonStyle(kind: .red))
+        .disabled(!self.store.canSave)
+    }
+    .foregroundStyle(StihColor.ink)
+    .padding(.horizontal, Constants.screenInset)
+    .padding(.bottom, Constants.bottomInset)
+    .background(StihColor.cream)
+    .interactiveDismissDisabled(self.store.hasDraft)
   }
-  
-  func updateUIView(_ uiView: UITextView, context: Context) {
-    if uiView.text != self.text {
-      uiView.text = self.text
-    }
-    
-    if self.isFocused && !uiView.isFirstResponder {
-      uiView.becomeFirstResponder()
-    } else if !self.isFocused && uiView.isFirstResponder {
-      uiView.resignFirstResponder()
-    }
-    
-    if uiView.isFirstResponder {
-      uiView.scrollRangeToVisible(uiView.selectedRange)
+
+  private func field(label: String, text: Binding<String>) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(label)
+        .font(.oswald(.regular, size: Constants.labelSize, relativeTo: .caption))
+        .tracking(Constants.labelTracking)
+        .accessibilityHidden(true)
+
+      FixedHeightSpacer(Constants.labelToField)
+
+      TextField("", text: text)
+        .font(.literata(.regular, size: Constants.fieldSize, relativeTo: .body))
+        .frame(minHeight: Constants.fieldHeight)
+        .overlay(alignment: .bottom) {
+          Rectangle()
+            .fill(StihColor.ink)
+            .frame(height: Constants.borderWidth)
+        }
+        .accessibilityLabel(label.capitalized)
     }
   }
-  
-  func makeCoordinator() -> Coordinator {
-    Coordinator(self)
-  }
-  
-  class Coordinator: NSObject, UITextViewDelegate {
-    var parent: StihTextEditor
-    
-    init(_ parent: StihTextEditor) {
-      self.parent = parent
-    }
-    
-    func textViewDidChange(_ textView: UITextView) {
-      parent.text = textView.text
-    }
-    
-    func textViewDidBeginEditing(_ textView: UITextView) {
-      parent.isFocused = true
-    }
-    
-    func textViewDidEndEditing(_ textView: UITextView) {
-      parent.isFocused = false
-    }
-    
-    @objc func doneButtonTapped() {
-      parent.isFocused = false
-    }
+
+  private enum Constants {
+    static let screenInset: CGFloat = 20
+    static let bottomInset: CGFloat = 12
+    static let sectionGap: CGFloat = 18
+    static let labelSize: CGFloat = 12
+    static let labelTracking: CGFloat = 2
+    static let labelToField: CGFloat = 6
+    static let fieldSize: CGFloat = 17
+    static let fieldHeight: CGFloat = 44
+    static let verseLineSpacing: CGFloat = 8
+    static let editorInset: CGFloat = 10
+    static let borderWidth: CGFloat = 1.5
   }
 }

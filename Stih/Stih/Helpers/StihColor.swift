@@ -18,13 +18,6 @@ enum StihColor {
   static let mutedStrong = Color(hex: 0x4A433B)
   static let mutedSoft = Color(hex: 0x9A8F80)
   static let rule = Color(hex: 0xCDBFA6)
-
-  static let tomato = Color("Tomato")
-  static let taupeGray = Color("TaupeGray")
-  static let softIvory = Color("SoftIvory")
-  static let shadowBlack = Color("ShadowBlack")
-  static let honeyMist = Color("HoneyMist")
-  static let softPeach = Color("SoftPeach")
 }
 
 private extension Color {

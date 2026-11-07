@@ -1,0 +1,149 @@
+//
+//  SettingsFeature+Reducer.swift
+//  Stih
+//
+
+import ComposableArchitecture
+import Foundation
+
+@Reducer
+struct SettingsFeature {
+  @Dependency(\.calendar) var calendar
+  @Dependency(\.date.now) var now
+  @Dependency(\.openURL) var openURL
+
+  // MARK: - State
+
+  @ObservableState
+  struct State: Equatable {
+    @Shared(.poems) var poems
+    @Shared(.poemsPerDay) var poemsPerDay
+    @Shared(.reminder) var reminder
+    var isReminderExpanded: Bool
+    @Presents var destination: Destination.State?
+
+    init() {
+      self.isReminderExpanded = false
+    }
+  }
+
+  // MARK: - Destination
+
+  @Reducer
+  enum Destination {
+    case alert(AlertState<Alert>)
+    @ReducerCaseIgnored
+    case privacy
+
+    enum Alert: Equatable {
+      case didConfirmReset
+    }
+  }
+
+  // MARK: - Action
+
+  enum Action: ViewAction, Equatable {
+    case view(View)
+    case delegate(Delegate)
+    case destination(PresentationAction<Destination.Action>)
+
+    enum View: Equatable {
+      case didTapDone
+      case didTapFeedback
+      case didTapFewer
+      case didTapHowItWorks
+      case didTapMore
+      case didTapPrivacy
+      case didTapReminder
+      case didTapReset
+      case didTapTurnOffReminder
+      case didSelectReminder(ReminderTime)
+    }
+
+    enum Delegate: Equatable {
+      case didClose
+      case didTapHowItWorks
+    }
+  }
+
+  // MARK: - Reducer
+
+  var body: some ReducerOf<Self> {
+    Reduce { state, action in
+      switch action {
+      case .view(.didTapDone):
+        return .send(.delegate(.didClose))
+
+      case .view(.didTapFeedback):
+        return .run { [openURL = self.openURL] _ in
+          guard let url = URL(string: "mailto:lostinstaches@gmail.com?subject=Stih") else { return }
+          await openURL(url)
+        }
+
+      case .view(.didTapFewer):
+        guard let fewer = state.poemsPerDay.fewer else { return .none }
+        state.$poemsPerDay.withLock { $0 = fewer }
+        return .none
+
+      case .view(.didTapHowItWorks):
+        return .send(.delegate(.didTapHowItWorks))
+
+      case .view(.didTapMore):
+        guard let more = state.poemsPerDay.more else { return .none }
+        state.$poemsPerDay.withLock { $0 = more }
+        return .none
+
+      case .view(.didTapPrivacy):
+        state.destination = .privacy
+        return .none
+
+      case .view(.didTapReminder):
+        state.isReminderExpanded.toggle()
+        return .none
+
+      case .view(.didTapReset):
+        state.destination = .alert(.reset)
+        return .none
+
+      case .view(.didTapTurnOffReminder):
+        state.$reminder.withLock { $0 = nil }
+        return .none
+
+      case .view(.didSelectReminder(let time)):
+        state.$reminder.withLock { $0 = time }
+        return .none
+
+      case .destination(.presented(.alert(.didConfirmReset))):
+        let today = Day(self.now, calendar: self.calendar)
+        state.$poems.withLock { poems in
+          for id in poems.ids {
+            poems[id: id]?.progress = .new(due: today)
+          }
+        }
+        return .none
+
+      case .destination, .delegate:
+        return .none
+      }
+    }
+    .ifLet(\.$destination, action: \.destination)
+  }
+}
+
+extension SettingsFeature.Destination.State: Equatable {}
+extension SettingsFeature.Destination.Action: Equatable {}
+
+extension AlertState where Action == SettingsFeature.Destination.Alert {
+  static let reset = AlertState {
+    TextState("Reset all progress?")
+  } actions: {
+    ButtonState(role: .destructive, action: .didConfirmReset) {
+      TextState("Reset")
+    }
+    ButtonState(role: .cancel) {
+      TextState("Cancel")
+    }
+  } message: {
+    TextState("Every poem goes back to new and comes back today. Your poems stay.")
+  }
+}

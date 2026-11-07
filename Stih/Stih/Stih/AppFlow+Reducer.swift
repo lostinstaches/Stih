@@ -11,35 +11,44 @@ import Foundation
 @Reducer
 struct AppFlow {
   // MARK: - State
-  
+
   @ObservableState
   struct State: Equatable {
     var today: TodayFeature.State
     var path: StackState<Path.State>
-    
+    @Presents var destination: Destination.State?
+
     init() {
       self.today = TodayFeature.State()
       self.path = StackState()
     }
   }
-  
+
   // MARK: - Path
-  
+
   @Reducer
   enum Path {
     case revisit(RevisitFeature)
+  }
+
+  // MARK: - Destination
+
+  @Reducer
+  enum Destination {
+    case settings(SettingsFeature)
     case studio(StudioFeature)
   }
-  
+
   // MARK: - Action
-  
+
   enum Action {
     case today(TodayFeature.Action)
     case path(StackActionOf<Path>)
+    case destination(PresentationAction<Destination.Action>)
   }
-  
+
   // MARK: - Reducer
-  
+
   var body: some ReducerOf<Self> {
     Scope(state: \.today, action: \.today) {
       TodayFeature()
@@ -47,7 +56,7 @@ struct AppFlow {
     Reduce { state, action in
       switch action {
       case .today(.delegate(.didTapAdd)):
-        state.path.append(.studio(StudioFeature.State()))
+        state.destination = .studio(StudioFeature.State())
         return .none
 
       case .today(.delegate(.didSelectPoem(let id))):
@@ -56,13 +65,16 @@ struct AppFlow {
         return .none
 
       case .today(.delegate(.didTapSettings)):
+        state.destination = .settings(SettingsFeature.State())
         return .none
-        
-      case .path(.element(id: let id, action: .studio(.delegate(.didClose)))):
-        state.path.pop(from: id)
+
+      case .destination(.presented(.studio(.delegate(.didClose)))),
+        .destination(.presented(.settings(.delegate(.didClose)))):
+        state.destination = nil
         return .none
-        
-      case .path(.element(id: _, action: .studio(.delegate(.didSaveAndStart(let poem))))):
+
+      case .destination(.presented(.studio(.delegate(.didSaveAndStart(let poem))))):
+        state.destination = nil
         state.path.append(.revisit(RevisitFeature.State(poem: poem, number: state.today.poems.count)))
         return .none
 
@@ -70,13 +82,15 @@ struct AppFlow {
         .path(.element(id: _, action: .revisit(.delegate(.didFinish)))):
         state.path.removeAll()
         return .none
-        
-      case .today, .path:
+
+      case .today, .path, .destination:
         return .none
       }
     }
     .forEach(\.path, action: \.path)
+    .ifLet(\.$destination, action: \.destination)
   }
 }
 
 extension AppFlow.Path.State: Equatable {}
+extension AppFlow.Destination.State: Equatable {}

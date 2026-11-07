@@ -31,3 +31,9 @@ extension SharedKey where Self == AppStorageKey<PoemsPerDay>.Default {
     Self[.appStorage("poemsPerDay"), default: .standard]
   }
 }
+
+extension SharedKey where Self == AppStorageKey<ReminderTime?> {
+  static var reminder: Self {
+    .appStorage("reminder")
+  }
+}
