@@ -13,7 +13,8 @@ struct AppFlowView: View {
   
   var body: some View {
     NavigationStack(path: self.$store.scope(state: \.path, action: \.path)) {
-      LibraryView(store: self.store.scope(state: \.library, action: \.library))
+      TodayView(store: self.store.scope(state: \.today, action: \.today))
+        .toolbar(.hidden)
     } destination: { pathStore in
       switch pathStore.case {
       case .chamber(let store):

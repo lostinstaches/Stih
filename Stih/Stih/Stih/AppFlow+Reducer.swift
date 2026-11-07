@@ -14,11 +14,11 @@ struct AppFlow {
   
   @ObservableState
   struct State: Equatable {
-    var library: LibraryFeature.State
+    var today: TodayFeature.State
     var path: StackState<Path.State>
     
     init() {
-      self.library = LibraryFeature.State()
+      self.today = TodayFeature.State()
       self.path = StackState()
     }
   }
@@ -34,24 +34,28 @@ struct AppFlow {
   // MARK: - Action
   
   enum Action {
-    case library(LibraryFeature.Action)
+    case today(TodayFeature.Action)
     case path(StackActionOf<Path>)
   }
   
   // MARK: - Reducer
   
   var body: some ReducerOf<Self> {
-    Scope(state: \.library, action: \.library) {
-      LibraryFeature()
+    Scope(state: \.today, action: \.today) {
+      TodayFeature()
     }
     Reduce { state, action in
       switch action {
-      case .library(.delegate(.didTapCreate)):
+      case .today(.delegate(.didTapAdd)):
         state.path.append(.studio(StudioFeature.State()))
         return .none
-        
-      case .library(.delegate(.didSelectPoem(let poem))):
+
+      case .today(.delegate(.didSelectPoem(let id))):
+        guard let poem = state.today.poems[id: id] else { return .none }
         state.path.append(.chamber(ChamberFeature.State(poem: poem)))
+        return .none
+
+      case .today(.delegate(.didTapSettings)):
         return .none
         
       case .path(.element(id: let id, action: .studio(.delegate(.didClose)))):
@@ -66,7 +70,7 @@ struct AppFlow {
         state.path.removeAll()
         return .none
         
-      case .library, .path:
+      case .today, .path:
         return .none
       }
     }

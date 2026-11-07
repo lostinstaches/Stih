@@ -25,3 +25,9 @@ extension SharedKey where Self == FileStorageKey<IdentifiedArrayOf<Poem>>.Defaul
     ]
   }
 }
+
+extension SharedKey where Self == AppStorageKey<PoemsPerDay>.Default {
+  static var poemsPerDay: Self {
+    Self[.appStorage("poemsPerDay"), default: .standard]
+  }
+}
