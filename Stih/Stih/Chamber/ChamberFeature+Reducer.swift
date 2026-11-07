@@ -21,15 +21,15 @@ struct ChamberFeature {
   struct State: Equatable {
     var title: String
     var lines: [Poem.Line]
-    var currentLineIndex: Int = 0
-    var scrollPosition: Int = 0
-    var isPlaying: Bool
+    var cursor: LineCursor
+    var playback: Playback
     var shouldHideSomeWords: Bool
     let hiddenWordIDs: Set<Poem.Word.ID>
     
     init(poem: Poem) {
       @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
-      self.isPlaying = false
+      self.cursor = LineCursor(lineCount: poem.lines.count)
+      self.playback = .paused
       self.title = poem.title ?? "Untitled"
       self.lines = poem.lines
       self.shouldHideSomeWords = false
@@ -57,7 +57,11 @@ struct ChamberFeature {
     case handleTick
   }
   
-  private struct TimerID: Hashable {}
+  private enum CancelID {
+    case timer
+  }
+  
+  @Dependency(\.continuousClock) var clock
   
   // MARK: - Reducer
   
@@ -65,22 +69,25 @@ struct ChamberFeature {
     Reduce { state, action in
       switch action {
       case .didTapPlayButton:
-        state.isPlaying.toggle()
-        
-        if state.isPlaying {
-          return .run { send in
-            while true {
-              try await Task.sleep(for: .seconds(2))
+        switch state.playback {
+        case .paused:
+          if state.cursor.isAtEnd {
+            state.cursor.move(to: 0)
+          }
+          state.playback = .playing
+          return .run { [clock = self.clock] send in
+            for await _ in clock.timer(interval: .seconds(2)) {
               await send(.handleTick)
             }
           }
-          .cancellable(id: TimerID(), cancelInFlight: true)
-        } else {
-          return .cancel(id: TimerID())
+          .cancellable(id: CancelID.timer, cancelInFlight: true)
+          
+        case .playing:
+          return self.pause(&state)
         }
         
       case .didTapLine(let index):
-        state.currentLineIndex = index
+        state.cursor.move(to: index)
         return .none
         
       case .didTapHideControl:
@@ -88,33 +95,20 @@ struct ChamberFeature {
         return .none
         
       case .didTapRestartButton:
-        state.currentLineIndex = 0
-        
-        return .cancel(id: TimerID())
+        state.cursor.move(to: 0)
+        return self.pause(&state)
         
       case .didTapNextButton:
-        if state.currentLineIndex < state.lines.count - 1 {
-          state.currentLineIndex += 1
-          state.scrollPosition = max(state.currentLineIndex - 2, 0)
-        }
+        state.cursor.move(to: state.cursor.index + 1)
         return .none
         
       case .didTapPreviousButton:
-        state.isPlaying = false
-        
-        if state.currentLineIndex > 0 {
-          state.currentLineIndex -= 1
-          state.scrollPosition = max(state.currentLineIndex - 2, 0)
-        }
-        return .none
+        state.cursor.move(to: state.cursor.index - 1)
+        return self.pause(&state)
         
       case .handleTick:
-        if state.isPlaying, state.currentLineIndex < state.lines.count - 1 {
-          state.currentLineIndex += 1
-          state.scrollPosition = max(state.currentLineIndex - 2, 0)
-        } else if state.currentLineIndex == state.lines.count - 1 {
-          state.isPlaying = false
-        }
+        guard !state.cursor.isAtEnd else { return self.pause(&state) }
+        state.cursor.move(to: state.cursor.index + 1)
         return .none
         
       case .didTapBack:
@@ -122,13 +116,18 @@ struct ChamberFeature {
       }
     }
   }
+  
+  private func pause(_ state: inout State) -> Effect<Action> {
+    state.playback = .paused
+    return .cancel(id: CancelID.timer)
+  }
 }
 
 extension ChamberFeature.State {
   var poemFlowVM: PoemFlowVM {
     .init(
       lines: self.lines,
-      currentLineIndex: self.currentLineIndex,
+      currentLineIndex: self.cursor.index,
       shouldHideSomeWords: self.shouldHideSomeWords,
       hiddenWordIDs: self.hiddenWordIDs
     )

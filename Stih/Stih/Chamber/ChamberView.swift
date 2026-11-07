@@ -67,7 +67,7 @@ struct ChamberView: View {
         
         HStack(alignment: .lastTextBaseline, spacing: 8) {
           Button(action: { self.store.send(.didTapPlayButton) }) {
-            Image(systemName: self.store.isPlaying ? "pause.fill" : "play.fill")
+            Image(systemName: self.store.playback == .playing ? "pause.fill" : "play.fill")
               .font(.system(size: 20))
           }
           .foregroundColor(.white)

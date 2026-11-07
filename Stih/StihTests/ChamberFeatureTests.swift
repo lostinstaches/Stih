@@ -38,9 +38,81 @@ struct ChamberFeatureTests {
       ]
     )
   }
+
+  @Test
+  func `playing advances a line every two seconds and stops on the last line`() async throws {
+    // given
+    let clock = TestClock()
+    let store = try Self.makeStore(text: "One\nTwo\nThree", clock: clock)
+
+    // when / then
+    await store.send(.didTapPlayButton) {
+      $0.playback = .playing
+    }
+    await clock.advance(by: .seconds(2))
+    await store.receive(\.handleTick) {
+      $0.cursor.move(to: 1)
+    }
+    await clock.advance(by: .seconds(2))
+    await store.receive(\.handleTick) {
+      $0.cursor.move(to: 2)
+    }
+    await clock.advance(by: .seconds(2))
+    await store.receive(\.handleTick) {
+      $0.playback = .paused
+    }
+    await clock.run()
+  }
+
+  @Test(arguments: [StoppingTap.restart, .previous])
+  func `rewinding while playing pauses and stops the timer`(tap: StoppingTap) async throws {
+    // given
+    let clock = TestClock()
+    let store = try Self.makeStore(text: "One\nTwo\nThree", clock: clock)
+    await store.send(.didTapPlayButton) {
+      $0.playback = .playing
+    }
+    await clock.advance(by: .seconds(2))
+    await store.receive(\.handleTick) {
+      $0.cursor.move(to: 1)
+    }
+
+    // when / then
+    await store.send(tap.action) {
+      $0.cursor.move(to: 0)
+      $0.playback = .paused
+    }
+    await clock.run()
+  }
 }
 
 // MARK: - Helpers
+
+extension ChamberFeatureTests {
+  enum StoppingTap: CaseIterable {
+    case restart
+    case previous
+
+    var action: ChamberFeature.Action {
+      switch self {
+      case .restart: .didTapRestartButton
+      case .previous: .didTapPreviousButton
+      }
+    }
+  }
+
+  static func makeStore(text: String, clock: TestClock<Duration>) throws -> TestStoreOf<ChamberFeature> {
+    let poem = try #require(
+      Poem(id: Poem.ID(rawValue: UUID(0)), title: nil, author: nil, text: text, createdAt: Date(timeIntervalSince1970: 0))
+    )
+    return TestStore(initialState: ChamberFeature.State(poem: poem)) {
+      ChamberFeature()
+    } withDependencies: {
+      $0.continuousClock = clock
+      $0.withRandomNumberGenerator = WithRandomNumberGenerator(ZeroGenerator())
+    }
+  }
+}
 
 private struct ZeroGenerator: RandomNumberGenerator {
   mutating func next() -> UInt64 {
