@@ -14,6 +14,7 @@ struct RevisitView: View {
     VStack(alignment: .leading, spacing: 0) {
       self.header
         .padding(.horizontal, Constants.screenInset)
+        .dynamicTypeSize(...Constants.maxChromeTypeSize)
 
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
@@ -45,10 +46,12 @@ struct RevisitView: View {
 
       self.recall
         .padding(.horizontal, Constants.screenInset + Constants.contentInset)
+        .dynamicTypeSize(...Constants.maxChromeTypeSize)
 
       FixedHeightSpacer(Constants.recallToToolbar)
 
       self.toolbar
+        .dynamicTypeSize(...Constants.maxChromeTypeSize)
     }
     .background(StihColor.cream)
     .sensoryFeedback(.selection, trigger: self.store.level)
@@ -119,7 +122,8 @@ struct RevisitView: View {
             .font(.oswald(line.id == self.store.cursor ? .semiBold : .regular, size: Constants.metaSize, relativeTo: .caption))
             .tracking(Constants.numberTracking)
             .foregroundStyle(line.id == self.store.cursor ? StihColor.red : StihColor.mutedSoft)
-            .frame(width: Constants.numberWidth, alignment: .leading)
+            .fixedSize()
+            .frame(minWidth: Constants.numberWidth, alignment: .leading)
             .accessibilityHidden(true)
 
           FixedWidthSpacer(Constants.numberToLine)
@@ -268,6 +272,7 @@ struct RevisitView: View {
     static let toolbarInset: CGFloat = 24
     static let toolbarTopInset: CGFloat = 8
     static let ruleHeight: CGFloat = 1
+    static let maxChromeTypeSize = DynamicTypeSize.xxxLarge
   }
 }
 

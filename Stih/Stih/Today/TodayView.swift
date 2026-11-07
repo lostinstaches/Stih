@@ -47,32 +47,46 @@ struct TodayView: View {
   // MARK: - Header
 
   private var header: some View {
-    HStack(alignment: .top, spacing: 0) {
-      HStack(alignment: .lastTextBaseline, spacing: 0) {
-        Text(self.store.queue.count, format: .number)
-          .font(.oswald(.semiBold, size: Constants.numeralSize, relativeTo: .largeTitle))
-          .accessibilityHidden(true)
-
-        FixedWidthSpacer(Constants.numeralToLabel)
-
-        Text(self.store.queue.count == 1 ? "POEM TO\nREVISIT" : "POEMS TO\nREVISIT")
-          .font(.oswald(.regular, size: Constants.labelSize, relativeTo: .caption))
-          .tracking(Constants.labelTracking)
-          .accessibilityLabel("\(self.store.queue.count) to revisit today")
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .top, spacing: 0) {
+        self.queueCount
+        Spacer(minLength: 0)
+        self.settingsButton
       }
-      .foregroundStyle(StihColor.ink)
-      .padding(.leading, Constants.contentInset)
-      .accessibilityElement(children: .combine)
-      .accessibilityAddTraits(.isHeader)
 
-      Spacer(minLength: 0)
-
-      Button("Settings") { send(.didTapSettings) }
-        .font(.oswald(.regular, size: Constants.actionSize, relativeTo: .body))
-        .foregroundStyle(StihColor.ink)
-        .frame(minHeight: Constants.minTapSize)
-        .buttonStyle(.plain)
+      VStack(alignment: .trailing, spacing: 0) {
+        self.settingsButton
+        self.queueCount
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
     }
+  }
+
+  private var queueCount: some View {
+    HStack(alignment: .lastTextBaseline, spacing: 0) {
+      Text(self.store.queue.count, format: .number)
+        .font(.oswald(.semiBold, size: Constants.numeralSize, relativeTo: .largeTitle))
+        .accessibilityHidden(true)
+
+      FixedWidthSpacer(Constants.numeralToLabel)
+
+      Text(self.store.queue.count == 1 ? "POEM TO\nREVISIT" : "POEMS TO\nREVISIT")
+        .font(.oswald(.regular, size: Constants.labelSize, relativeTo: .caption))
+        .tracking(Constants.labelTracking)
+        .accessibilityLabel("\(self.store.queue.count) to revisit today")
+    }
+    .foregroundStyle(StihColor.ink)
+    .padding(.leading, Constants.contentInset)
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(.isHeader)
+  }
+
+  private var settingsButton: some View {
+    Button("Settings") { send(.didTapSettings) }
+      .font(.oswald(.regular, size: Constants.actionSize, relativeTo: .body))
+      .foregroundStyle(StihColor.ink)
+      .frame(minHeight: Constants.minTapSize)
+      .buttonStyle(.plain)
   }
 
   // MARK: - Card
@@ -170,7 +184,8 @@ struct TodayView: View {
     HStack(spacing: 0) {
       Text(String(format: "%02d", self.store.state.number(of: poem)))
         .font(.oswald(.medium, size: Constants.rowNumberSize, relativeTo: .title3))
-        .frame(width: Constants.rowNumberWidth, alignment: .leading)
+        .fixedSize()
+        .frame(minWidth: Constants.rowNumberWidth, alignment: .leading)
 
       FixedWidthSpacer(Constants.rowNumberToText)
 

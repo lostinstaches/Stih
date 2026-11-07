@@ -5,7 +5,7 @@
 
 import Foundation
 
-enum Mastery: Int, CaseIterable, Sendable {
+enum Mastery: Int, Sendable {
   case new
   case quarter
   case half
