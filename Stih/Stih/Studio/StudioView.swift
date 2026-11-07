@@ -11,6 +11,7 @@ import SwiftUI
 @ViewAction(for: StudioFeature.self)
 struct StudioView: View {
   @Bindable var store: StoreOf<StudioFeature>
+  @FocusState private var focusedField: Field?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -22,11 +23,11 @@ struct StudioView: View {
 
       FixedHeightSpacer(Constants.sectionGap)
 
-      self.field(label: "TITLE", text: self.$store.poemTitle)
+      self.field(label: "TITLE", text: self.$store.poemTitle, focus: .title)
 
       FixedHeightSpacer(Constants.sectionGap)
 
-      self.field(label: "AUTHOR", text: self.$store.poemAuthor)
+      self.field(label: "AUTHOR", text: self.$store.poemAuthor, focus: .author)
 
       FixedHeightSpacer(Constants.sectionGap)
 
@@ -44,6 +45,7 @@ struct StudioView: View {
         .padding(Constants.editorInset)
         .background(StihColor.paper)
         .overlay(Rectangle().strokeBorder(StihColor.ink, lineWidth: Constants.borderWidth))
+        .focused(self.$focusedField, equals: .poem)
         .accessibilityLabel("Poem")
 
       FixedHeightSpacer(Constants.sectionGap)
@@ -57,9 +59,15 @@ struct StudioView: View {
     .padding(.bottom, Constants.bottomInset)
     .background(StihColor.cream)
     .interactiveDismissDisabled(self.store.hasDraft)
+    .toolbar {
+      ToolbarItemGroup(placement: .keyboard) {
+        Spacer()
+        Button("Done") { self.focusedField = nil }
+      }
+    }
   }
 
-  private func field(label: String, text: Binding<String>) -> some View {
+  private func field(label: String, text: Binding<String>, focus: Field) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(label)
         .font(.oswald(.regular, size: Constants.labelSize, relativeTo: .caption))
@@ -71,6 +79,7 @@ struct StudioView: View {
       TextField("", text: text)
         .font(.literata(.regular, size: Constants.fieldSize, relativeTo: .body))
         .frame(minHeight: Constants.fieldHeight)
+        .focused(self.$focusedField, equals: focus)
         .overlay(alignment: .bottom) {
           Rectangle()
             .fill(StihColor.ink)
@@ -78,6 +87,12 @@ struct StudioView: View {
         }
         .accessibilityLabel(label.capitalized)
     }
+  }
+
+  private enum Field {
+    case title
+    case author
+    case poem
   }
 
   private enum Constants {
