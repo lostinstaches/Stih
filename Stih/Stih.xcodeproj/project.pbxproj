@@ -11,7 +11,18 @@
 		F27EC6902D3D48D300574F9D /* PinLayout in Frameworks */ = {isa = PBXBuildFile; productRef = F27EC68F2D3D48D300574F9D /* PinLayout */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		5A7E57000000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F238D8442D218DC70027C433 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F238D84B2D218DC70027C433;
+			remoteInfo = Stih;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		5A7E57000000000000000001 /* StihTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StihTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F238D84C2D218DC70027C433 /* Stih.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stih.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -26,6 +37,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5A7E57000000000000000002 /* StihTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = StihTests;
+			sourceTree = "<group>";
+		};
 		F238D84E2D218DC70027C433 /* Stih */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -37,6 +53,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		5A7E57000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F238D8492D218DC70027C433 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -53,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				F238D84E2D218DC70027C433 /* Stih */,
+				5A7E57000000000000000002 /* StihTests */,
 				F238D84D2D218DC70027C433 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -61,6 +85,7 @@
 			isa = PBXGroup;
 			children = (
 				F238D84C2D218DC70027C433 /* Stih.app */,
+				5A7E57000000000000000001 /* StihTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -68,6 +93,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		5A7E57000000000000000003 /* StihTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A7E5700000000000000000B /* Build configuration list for PBXNativeTarget "StihTests" */;
+			buildPhases = (
+				5A7E57000000000000000004 /* Sources */,
+				5A7E57000000000000000005 /* Frameworks */,
+				5A7E57000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A7E57000000000000000007 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5A7E57000000000000000002 /* StihTests */,
+			);
+			name = StihTests;
+			productName = StihTests;
+			productReference = 5A7E57000000000000000001 /* StihTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		F238D84B2D218DC70027C433 /* Stih */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F238D85B2D218DC90027C433 /* Build configuration list for PBXNativeTarget "Stih" */;
@@ -102,6 +148,10 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					5A7E57000000000000000003 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = F238D84B2D218DC70027C433;
+					};
 					F238D84B2D218DC70027C433 = {
 						CreatedOnToolsVersion = 16.0;
 						LastSwiftMigration = 1600;
@@ -127,11 +177,19 @@
 			projectRoot = "";
 			targets = (
 				F238D84B2D218DC70027C433 /* Stih */,
+				5A7E57000000000000000003 /* StihTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		5A7E57000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F238D84A2D218DC70027C433 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -142,6 +200,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		5A7E57000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F238D8482D218DC70027C433 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -151,7 +216,55 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		5A7E57000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F238D84B2D218DC70027C433 /* Stih */;
+			targetProxy = 5A7E57000000000000000008 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		5A7E57000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = V4NCRG9QAS;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = silence.loud.StihTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stih.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Stih";
+			};
+			name = Debug;
+		};
+		5A7E5700000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = V4NCRG9QAS;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = silence.loud.StihTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Stih.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Stih";
+			};
+			name = Release;
+		};
 		F238D8592D218DC90027C433 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -356,6 +469,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		5A7E5700000000000000000B /* Build configuration list for PBXNativeTarget "StihTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A7E57000000000000000009 /* Debug */,
+				5A7E5700000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		F238D8472D218DC70027C433 /* Build configuration list for PBXProject "Stih" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
