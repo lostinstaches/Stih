@@ -58,7 +58,7 @@ struct ChamberFeature {
     }
     
     enum Delegate: Equatable {
-      case handleClose
+      case didClose
     }
   }
   
@@ -117,7 +117,7 @@ struct ChamberFeature {
         return .none
         
       case .view(.didTapBack):
-        return .send(.delegate(.handleClose))
+        return .send(.delegate(.didClose))
         
       case .delegate:
         return .none

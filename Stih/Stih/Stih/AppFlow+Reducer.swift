@@ -46,23 +46,23 @@ struct AppFlow {
     }
     Reduce { state, action in
       switch action {
-      case .library(.delegate(.handleCreate)):
+      case .library(.delegate(.didTapCreate)):
         state.path.append(.studio(StudioFeature.State()))
         return .none
         
-      case .library(.delegate(.handleOpen(let poem))):
+      case .library(.delegate(.didSelectPoem(let poem))):
         state.path.append(.chamber(ChamberFeature.State(poem: poem)))
         return .none
         
-      case .path(.element(id: let id, action: .studio(.delegate(.handleClose)))):
+      case .path(.element(id: let id, action: .studio(.delegate(.didClose)))):
         state.path.pop(from: id)
         return .none
         
-      case .path(.element(id: _, action: .studio(.delegate(.handleSavedAndStart(let poem))))):
+      case .path(.element(id: _, action: .studio(.delegate(.didSaveAndStart(let poem))))):
         state.path.append(.chamber(ChamberFeature.State(poem: poem)))
         return .none
         
-      case .path(.element(id: _, action: .chamber(.delegate(.handleClose)))):
+      case .path(.element(id: _, action: .chamber(.delegate(.didClose)))):
         state.path.removeAll()
         return .none
         

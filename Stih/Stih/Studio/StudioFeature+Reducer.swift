@@ -45,8 +45,8 @@ struct StudioFeature {
     }
     
     enum Delegate: Equatable {
-      case handleClose
-      case handleSavedAndStart(Poem)
+      case didClose
+      case didSaveAndStart(Poem)
     }
   }
   
@@ -57,7 +57,7 @@ struct StudioFeature {
     Reduce { state, action in
       switch action {
       case .view(.didTapBack):
-        return .send(.delegate(.handleClose))
+        return .send(.delegate(.didClose))
         
       case .view(.didTapOutsideInput):
         state.focusedField = nil
@@ -65,11 +65,11 @@ struct StudioFeature {
         
       case .view(.didTapSaveAndReturn):
         guard self.save(&state) != nil else { return .none }
-        return .send(.delegate(.handleClose))
+        return .send(.delegate(.didClose))
         
       case .view(.didTapSaveAndStart):
         guard let poem = self.save(&state) else { return .none }
-        return .send(.delegate(.handleSavedAndStart(poem)))
+        return .send(.delegate(.didSaveAndStart(poem)))
         
       case .view(.binding), .delegate:
         return .none

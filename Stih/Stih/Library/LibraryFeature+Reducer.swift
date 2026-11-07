@@ -31,8 +31,8 @@ struct LibraryFeature {
     }
     
     enum Delegate: Equatable {
-      case handleCreate
-      case handleOpen(Poem)
+      case didTapCreate
+      case didSelectPoem(Poem)
     }
   }
   
@@ -42,11 +42,11 @@ struct LibraryFeature {
     Reduce { state, action in
       switch action {
       case .view(.didTapCreate):
-        return .send(.delegate(.handleCreate))
+        return .send(.delegate(.didTapCreate))
         
       case .view(.didTapPoem(let id)):
         guard let poem = state.poems[id: id] else { return .none }
-        return .send(.delegate(.handleOpen(poem)))
+        return .send(.delegate(.didSelectPoem(poem)))
         
       case .delegate:
         return .none

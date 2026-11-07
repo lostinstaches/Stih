@@ -29,7 +29,7 @@ struct StudioFeatureTests {
     await store.send(.view(.didTapSaveAndStart)) {
       $0.$poems.withLock { $0 = [savedPoem, existingPoem] }
     }
-    await store.receive(.delegate(.handleSavedAndStart(savedPoem)))
+    await store.receive(.delegate(.didSaveAndStart(savedPoem)))
   }
 }
 
