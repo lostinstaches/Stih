@@ -33,7 +33,8 @@ extension AppFlowTests {
         title: "Hope",
         author: nil,
         text: "Hope is the thing with feathers",
-        createdAt: Date(timeIntervalSince1970: 0)
+        createdAt: Date(timeIntervalSince1970: 0),
+        progress: .new(due: Day(rawValue: 0))
       )
     )
     return TestStore(
@@ -49,6 +50,7 @@ extension AppFlowTests {
     ) {
       AppFlow()
     } withDependencies: {
+      $0.calendar = Day.utc
       $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
       $0.defaultFileStorage = .inMemory
       $0.uuid = .incrementing

@@ -16,7 +16,8 @@ struct ChamberFeatureTests {
         title: "Hope",
         author: nil,
         text: "Hope is the thing with feathers\nThat perches in the soul,",
-        createdAt: Date(timeIntervalSince1970: 0)
+        createdAt: Date(timeIntervalSince1970: 0),
+        progress: .new(due: Day(rawValue: 0))
       )
     )
 
@@ -103,7 +104,7 @@ extension ChamberFeatureTests {
 
   static func makeStore(text: String, clock: TestClock<Duration>) throws -> TestStoreOf<ChamberFeature> {
     let poem = try #require(
-      Poem(id: Poem.ID(rawValue: UUID(0)), title: nil, author: nil, text: text, createdAt: Date(timeIntervalSince1970: 0))
+      Poem(id: Poem.ID(rawValue: UUID(0)), title: nil, author: nil, text: text, createdAt: Date(timeIntervalSince1970: 0), progress: .new(due: Day(rawValue: 0)))
     )
     return TestStore(initialState: ChamberFeature.State(poem: poem)) {
       ChamberFeature()
@@ -111,11 +112,5 @@ extension ChamberFeatureTests {
       $0.continuousClock = clock
       $0.withRandomNumberGenerator = WithRandomNumberGenerator(ZeroGenerator())
     }
-  }
-}
-
-private struct ZeroGenerator: RandomNumberGenerator {
-  mutating func next() -> UInt64 {
-    0
   }
 }

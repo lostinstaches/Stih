@@ -7,12 +7,12 @@ import Testing
 @Suite
 struct PoemStorageTests {
   @Test
-  func `a library saved by the shipped app decodes`() throws {
+  func `a library saved before progress existed decodes as new poems due today`() throws {
     // given
     let data = Data(Self.shippedLibrary.utf8)
 
     // when
-    let poems = try PoemLibraryFile.poems(from: data)
+    let poems = try PoemLibraryFile.poems(from: data, today: Day(rawValue: 9_510))
 
     // then
     let poem = try #require(poems.first)
@@ -22,19 +22,27 @@ struct PoemStorageTests {
     #expect(poem.author == "Emily Dickinson")
     #expect(poem.text == "Hope is the thing with feathers\nThat perches in the soul,")
     #expect(poem.createdAt == Date(timeIntervalSinceReferenceDate: 815763050.003436))
+    #expect(poem.progress == .new(due: Day(rawValue: 9_510)))
   }
 
   @Test
-  func `a saved library reads back unchanged`() throws {
+  func `a saved library reads back unchanged, progress and misses included`() throws {
     // given
-    let poems = try Self.shippedPoems()
+    var poems = try PoemLibraryFile.poems(from: Data(Self.shippedLibrary.utf8), today: Day(rawValue: 9_510))
+    poems[0].progress = Poem.Progress(
+      mastery: .threeQuarters,
+      level: .more,
+      due: Day(rawValue: 9_531),
+      lastRevisit: Day(rawValue: 9_510),
+      misses: [Poem.Word.ID(line: 1, index: 4): 1.5]
+    )
 
     // when
     let data = try PoemLibraryFile.data(from: poems)
 
     // then
-    #expect(try PoemLibraryFile.poems(from: data) == poems)
-    #expect(String(decoding: data, as: UTF8.self).contains(#""version" : 1"#))
+    #expect(try PoemLibraryFile.poems(from: data, today: Day(rawValue: 0)) == poems)
+    #expect(String(decoding: data, as: UTF8.self).contains(#""version" : 2"#))
   }
 
   @Test
@@ -44,12 +52,12 @@ struct PoemStorageTests {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
     let url = directory.appending(path: "poems.json")
-    let data = Data(#"{"version": 2, "poems": []}"#.utf8)
+    let data = Data(#"{"version": 3, "poems": []}"#.utf8)
     let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     // when
     #expect(throws: (any Error).self) {
-      try PoemLibraryFile.poems(from: data, storedAt: url, now: now)
+      try PoemLibraryFile.poems(from: data, storedAt: url, today: Day(rawValue: 0), now: now)
     }
 
     // then
@@ -72,8 +80,4 @@ extension PoemStorageTests {
       }
     ]
     """
-
-  static func shippedPoems() throws -> IdentifiedArrayOf<Poem> {
-    try PoemLibraryFile.poems(from: Data(Self.shippedLibrary.utf8))
-  }
 }

@@ -10,6 +10,7 @@ import Foundation
 
 @Reducer
 struct StudioFeature {
+  @Dependency(\.calendar) var calendar
   @Dependency(\.date.now) var now
   @Dependency(\.uuid) var uuid
   
@@ -85,9 +86,10 @@ struct StudioFeature {
       title: state.poemTitle,
       author: state.poemAuthor,
       text: state.poemText,
-      createdAt: self.now
+      createdAt: self.now,
+      progress: .new(due: Day(self.now, calendar: self.calendar))
     ) else { return nil }
-    state.$poems.withLock { _ = $0.insert(poem, at: 0) }
+    state.$poems.withLock { _ = $0.append(poem) }
     return poem
   }
 }

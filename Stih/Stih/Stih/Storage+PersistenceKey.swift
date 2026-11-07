@@ -16,7 +16,8 @@ extension SharedKey where Self == FileStorageKey<IdentifiedArrayOf<Poem>>.Defaul
         url,
         decode: { data in
           @Dependency(\.date.now) var now
-          return try PoemLibraryFile.poems(from: data, storedAt: url, now: now)
+          @Dependency(\.calendar) var calendar
+          return try PoemLibraryFile.poems(from: data, storedAt: url, today: Day(now, calendar: calendar), now: now)
         },
         encode: { try PoemLibraryFile.data(from: $0) }
       ),
