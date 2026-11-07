@@ -13,8 +13,6 @@ struct StudioFeature {
   @Dependency(\.date.now) var now
   @Dependency(\.uuid) var uuid
   
-  init() {}
-  
   // MARK: - State
   
   @ObservableState
@@ -25,16 +23,6 @@ struct StudioFeature {
     var focusedField: Field?
     @Shared(.poems) var poems
     
-    var canSave: Bool {
-      Poem.isValid(text: self.poemText)
-    }
-    
-    enum Field: String, Hashable {
-      case poemTitle
-      case poemAuthor
-      case poemText
-    }
-    
     init() {
       self.poemTitle = ""
       self.poemAuthor = ""
@@ -44,56 +32,53 @@ struct StudioFeature {
   
   // MARK: - Action
   
-  enum Action: BindableAction, Equatable {
-    case binding(BindingAction<StudioFeature.State>)
-    case didTapBack
-    case didTapSaveAndReturn
-    case didTapSaveAndStart
-    case didTapOutsideInput
+  enum Action: ViewAction, Equatable {
+    case view(View)
     case delegate(Delegate)
     
+    enum View: BindableAction, Equatable {
+      case binding(BindingAction<State>)
+      case didTapBack
+      case didTapOutsideInput
+      case didTapSaveAndReturn
+      case didTapSaveAndStart
+    }
+    
     enum Delegate: Equatable {
+      case handleClose
       case handleSavedAndStart(Poem)
     }
   }
   
-  // MARK: - Reducer Composition
+  // MARK: - Reducer
   
   var body: some ReducerOf<Self> {
-    BindingReducer()
+    BindingReducer(action: \.view)
     Reduce { state, action in
       switch action {
-      case .didTapBack:
-        return .none
+      case .view(.didTapBack):
+        return .send(.delegate(.handleClose))
         
-      case .didTapSaveAndReturn:
-        self.save(&state)
-        return .none
-        
-      case .didTapSaveAndStart:
-        guard let poem = self.save(&state) else { return .none }
-        return .send(.delegate(.handleSavedAndStart(poem)))
-        
-      case .delegate:
-        return .none
-        
-      case .didTapOutsideInput:
+      case .view(.didTapOutsideInput):
         state.focusedField = nil
         return .none
         
-      case .binding(\.poemTitle):
-        return .none
+      case .view(.didTapSaveAndReturn):
+        guard self.save(&state) != nil else { return .none }
+        return .send(.delegate(.handleClose))
         
-      case .binding(\.poemText):
-        return .none
+      case .view(.didTapSaveAndStart):
+        guard let poem = self.save(&state) else { return .none }
+        return .send(.delegate(.handleSavedAndStart(poem)))
         
-      case .binding:
+      case .view(.binding), .delegate:
         return .none
       }
     }
   }
   
-  @discardableResult
+  // MARK: - Saving
+  
   private func save(_ state: inout State) -> Poem? {
     guard let poem = Poem(
       id: Poem.ID(rawValue: self.uuid()),
@@ -106,4 +91,3 @@ struct StudioFeature {
     return poem
   }
 }
-

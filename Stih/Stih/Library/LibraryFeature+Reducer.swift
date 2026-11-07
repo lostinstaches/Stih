@@ -10,8 +10,6 @@ import Foundation
 
 @Reducer
 struct LibraryFeature {
-  init() {}
-  
   // MARK: - State
   
   @ObservableState
@@ -23,22 +21,34 @@ struct LibraryFeature {
   
   // MARK: - Action
   
-  enum Action: Equatable {
-    case didTapCreate
-    case didTapOnPoem(Poem.ID)
+  enum Action: ViewAction, Equatable {
+    case view(View)
+    case delegate(Delegate)
+    
+    enum View: Equatable {
+      case didTapCreate
+      case didTapPoem(Poem.ID)
+    }
+    
+    enum Delegate: Equatable {
+      case handleCreate
+      case handleOpen(Poem)
+    }
   }
   
-  // MARK: - Reducer Composition
+  // MARK: - Reducer
   
   var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
-      // Navigational matters happen in HOR
-      case .didTapOnPoem:
-        return .none
+      case .view(.didTapCreate):
+        return .send(.delegate(.handleCreate))
         
-      // Navigational matters happen in HOR
-      case .didTapCreate:
+      case .view(.didTapPoem(let id)):
+        guard let poem = state.poems[id: id] else { return .none }
+        return .send(.delegate(.handleOpen(poem)))
+        
+      case .delegate:
         return .none
       }
     }

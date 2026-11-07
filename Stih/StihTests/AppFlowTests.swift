@@ -6,7 +6,7 @@ import Testing
 
 @MainActor
 @Suite
-struct AppFeatureTests {
+struct AppFlowTests {
   @Test
   func `save and start practising opens the poem that was just saved`() async throws {
     // given
@@ -14,7 +14,7 @@ struct AppFeatureTests {
     store.exhaustivity = .off
 
     // when
-    await store.send(.path(.element(id: 0, action: .studio(.didTapSaveAndStart))))
+    await store.send(.path(.element(id: 0, action: .studio(.view(.didTapSaveAndStart)))))
     await store.skipReceivedActions()
 
     // then
@@ -25,8 +25,8 @@ struct AppFeatureTests {
 
 // MARK: - Helpers
 
-extension AppFeatureTests {
-  static func makeStore(draftTitle: String, draftText: String) throws -> TestStoreOf<AppFeature> {
+extension AppFlowTests {
+  static func makeStore(draftTitle: String, draftText: String) throws -> TestStoreOf<AppFlow> {
     let existingPoem = try #require(
       Poem(
         id: Poem.ID(rawValue: UUID(0)),
@@ -42,12 +42,12 @@ extension AppFeatureTests {
         studio.poemTitle = draftTitle
         studio.poemText = draftText
         studio.$poems.withLock { $0 = [existingPoem] }
-        var state = AppFeature.State()
+        var state = AppFlow.State()
         state.path.append(.studio(studio))
         return state
       }()
     ) {
-      AppFeature()
+      AppFlow()
     } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
       $0.defaultFileStorage = .inMemory

@@ -8,15 +8,12 @@
 import ComposableArchitecture
 import SwiftUI
 
+@ViewAction(for: StudioFeature.self)
 struct StudioView: View {
   @Bindable var store: StoreOf<StudioFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
   @FocusState var focusedField: StudioFeature.State.Field?
   @State private var keyboardHeight: CGFloat = 0
-  
-  init(store: StoreOf<StudioFeature>) {
-    self.store = store
-  }
   
   var body: some View {
     ZStack {
@@ -27,7 +24,7 @@ struct StudioView: View {
         
         ZStack {
           HStack {
-            Button(action: { self.store.send(.didTapBack) }) {
+            Button(action: { send(.didTapBack) }) {
               ZStack {
                 Circle()
                   .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
@@ -134,7 +131,7 @@ struct StudioView: View {
         
         if self.store.focusedField != .poemText {
           VStack(spacing: 12) {
-            Button(action: { self.store.send(.didTapSaveAndStart) }) {
+            Button(action: { send(.didTapSaveAndStart) }) {
               Text("Save and Start Practicing")
                 .font(.poppins(size: 16, weight: .medium))
                 .foregroundColor(.white)
@@ -145,7 +142,7 @@ struct StudioView: View {
             }
             .disabled(!self.store.canSave)
             
-            Button(action: { self.store.send(.didTapSaveAndReturn) }) {
+            Button(action: { send(.didTapSaveAndReturn) }) {
               Text("Save and Return")
                 .font(.poppins(size: 16, weight: .medium))
                 .foregroundColor(StihColor.shadowBlack)
@@ -172,9 +169,7 @@ struct StudioView: View {
       setupKeyboardObservers()
     }
     .onTapGesture {
-      withAnimation {
-        fireLogic { self.store.send(.didTapOutsideInput) }
-      }
+      send(.didTapOutsideInput, animation: .default)
     }
   }
   

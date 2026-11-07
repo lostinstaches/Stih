@@ -10,13 +10,10 @@
 import ComposableArchitecture
 import SwiftUI
 
+@ViewAction(for: LibraryFeature.self)
 struct LibraryView: View {
-  @Bindable var store: StoreOf<LibraryFeature>
+  let store: StoreOf<LibraryFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
-  
-  init(store: StoreOf<LibraryFeature>) {
-    self.store = store
-  }
   
   var body: some View {
     ZStack {
@@ -87,7 +84,7 @@ struct LibraryView: View {
             ForEach(self.store.poems, id: \.id) { poem in
               PoemCell(poem: poem)
                 .contentShape(Rectangle())
-                .onTapGesture { self.store.send(.didTapOnPoem(poem.id)) }
+                .onTapGesture { send(.didTapPoem(poem.id)) }
             }
           }
         }
@@ -106,7 +103,7 @@ struct LibraryView: View {
               .font(.system(size: 24, weight: .medium))
               .foregroundColor(.white)
           }
-          .onTapGesture { self.store.send(.didTapCreate) }
+          .onTapGesture { send(.didTapCreate) }
         }
         .padding(.horizontal, 14)
         

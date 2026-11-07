@@ -10,8 +10,8 @@ import UIKit
 import SwiftUI
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-  let store = Store(initialState: AppFeature.State()) {
-    AppFeature()
+  let store = Store(initialState: AppFlow.State()) {
+    AppFlow()
   }
   
   func application(

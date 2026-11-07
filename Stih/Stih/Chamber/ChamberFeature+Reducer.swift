@@ -9,12 +9,8 @@ import ComposableArchitecture
 import SwiftUI
 import Foundation
 
-// MARK: - ChamberFeature
-
 @Reducer
 struct ChamberFeature {
-  init() {}
-  
   // MARK: - State
   
   @ObservableState
@@ -46,15 +42,24 @@ struct ChamberFeature {
   
   // MARK: - Action
   
-  enum Action: Equatable {
-    case didTapPlayButton
-    case didTapNextButton
-    case didTapPreviousButton
-    case didTapHideControl
-    case didTapRestartButton
-    case didTapBack
-    case didTapLine(Int)
+  enum Action: ViewAction, Equatable {
+    case view(View)
+    case delegate(Delegate)
     case handleTick
+    
+    enum View: Equatable {
+      case didTapBack
+      case didTapHide
+      case didTapLine(Int)
+      case didTapNext
+      case didTapPlay
+      case didTapPrevious
+      case didTapRestart
+    }
+    
+    enum Delegate: Equatable {
+      case handleClose
+    }
   }
   
   private enum CancelID {
@@ -68,7 +73,7 @@ struct ChamberFeature {
   var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
-      case .didTapPlayButton:
+      case .view(.didTapPlay):
         switch state.playback {
         case .paused:
           if state.cursor.isAtEnd {
@@ -86,23 +91,23 @@ struct ChamberFeature {
           return self.pause(&state)
         }
         
-      case .didTapLine(let index):
+      case .view(.didTapLine(let index)):
         state.cursor.move(to: index)
         return .none
         
-      case .didTapHideControl:
+      case .view(.didTapHide):
         state.shouldHideSomeWords.toggle()
         return .none
         
-      case .didTapRestartButton:
+      case .view(.didTapRestart):
         state.cursor.move(to: 0)
         return self.pause(&state)
         
-      case .didTapNextButton:
+      case .view(.didTapNext):
         state.cursor.move(to: state.cursor.index + 1)
         return .none
         
-      case .didTapPreviousButton:
+      case .view(.didTapPrevious):
         state.cursor.move(to: state.cursor.index - 1)
         return self.pause(&state)
         
@@ -111,11 +116,16 @@ struct ChamberFeature {
         state.cursor.move(to: state.cursor.index + 1)
         return .none
         
-      case .didTapBack:
+      case .view(.didTapBack):
+        return .send(.delegate(.handleClose))
+        
+      case .delegate:
         return .none
       }
     }
   }
+  
+  // MARK: - Playback
   
   private func pause(_ state: inout State) -> Effect<Action> {
     state.playback = .paused

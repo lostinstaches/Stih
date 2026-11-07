@@ -13,7 +13,7 @@ struct StihApp: App {
   
   var body: some Scene {
     WindowGroup {
-      AppView(store: self.appDelegate.store)
+      AppFlowView(store: self.appDelegate.store)
       .preferredColorScheme(.dark)
     }
   }

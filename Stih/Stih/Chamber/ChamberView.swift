@@ -8,13 +8,10 @@
 import SwiftUI
 import ComposableArchitecture
 
+@ViewAction(for: ChamberFeature.self)
 struct ChamberView: View {
-  @Bindable var store: StoreOf<ChamberFeature>
+  let store: StoreOf<ChamberFeature>
   @Environment(\.safeAreaInsets) private var safeAreaInsets
-  
-  init(store: StoreOf<ChamberFeature>) {
-    self.store = store
-  }
   
   var body: some View {
     ZStack {
@@ -25,7 +22,7 @@ struct ChamberView: View {
         
         ZStack {
           HStack {
-            Button(action: { self.store.send(.didTapBack) }) {
+            Button(action: { send(.didTapBack) }) {
               ZStack {
                 Circle()
                   .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
@@ -60,13 +57,13 @@ struct ChamberView: View {
         
         PoemFlowSwiftUI(
           model: self.store.poemFlowVM,
-          didTapLine: { self.store.send(.didTapLine($0)) }
+          didTapLine: { send(.didTapLine($0)) }
         )
         
         FixedHeightSpacer(12)
         
         HStack(alignment: .lastTextBaseline, spacing: 8) {
-          Button(action: { self.store.send(.didTapPlayButton) }) {
+          Button(action: { send(.didTapPlay) }) {
             Image(systemName: self.store.playback == .playing ? "pause.fill" : "play.fill")
               .font(.system(size: 20))
           }
@@ -75,7 +72,7 @@ struct ChamberView: View {
           .background(StihColor.tomato)
           .cornerRadius(20)
           
-          Button(action: { self.store.send(.didTapRestartButton) }) {
+          Button(action: { send(.didTapRestart) }) {
             ZStack {
               Circle()
                 .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
@@ -94,7 +91,7 @@ struct ChamberView: View {
           .background(.clear)
           .cornerRadius(20)
           
-          Button(action: { self.store.send(.didTapHideControl) }) {
+          Button(action: { send(.didTapHide) }) {
             ZStack {
               Circle()
                 .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
@@ -116,7 +113,7 @@ struct ChamberView: View {
           Spacer()
           
           VStack {
-            Button(action: { self.store.send(.didTapPreviousButton) }) {
+            Button(action: { send(.didTapPrevious) }) {
               ZStack {
                 Circle()
                   .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)
@@ -135,7 +132,7 @@ struct ChamberView: View {
             .background(.clear)
             .cornerRadius(20)
             
-            Button(action: {  self.store.send(.didTapNextButton) }) {
+            Button(action: {send(.didTapNext) }) {
               ZStack {
                 Circle()
                   .strokeBorder(StihColor.shadowBlack.opacity(0.2), lineWidth: 1)

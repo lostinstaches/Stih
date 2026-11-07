@@ -26,7 +26,7 @@ struct StudioFeatureTests {
     store.state.$poems.withLock { $0 = [existingPoem] }
 
     // when / then
-    await store.send(.didTapSaveAndStart) {
+    await store.send(.view(.didTapSaveAndStart)) {
       $0.$poems.withLock { $0 = [savedPoem, existingPoem] }
     }
     await store.receive(.delegate(.handleSavedAndStart(savedPoem)))

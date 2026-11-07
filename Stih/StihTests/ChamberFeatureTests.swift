@@ -46,7 +46,7 @@ struct ChamberFeatureTests {
     let store = try Self.makeStore(text: "One\nTwo\nThree", clock: clock)
 
     // when / then
-    await store.send(.didTapPlayButton) {
+    await store.send(.view(.didTapPlay)) {
       $0.playback = .playing
     }
     await clock.advance(by: .seconds(2))
@@ -69,7 +69,7 @@ struct ChamberFeatureTests {
     // given
     let clock = TestClock()
     let store = try Self.makeStore(text: "One\nTwo\nThree", clock: clock)
-    await store.send(.didTapPlayButton) {
+    await store.send(.view(.didTapPlay)) {
       $0.playback = .playing
     }
     await clock.advance(by: .seconds(2))
@@ -95,8 +95,8 @@ extension ChamberFeatureTests {
 
     var action: ChamberFeature.Action {
       switch self {
-      case .restart: .didTapRestartButton
-      case .previous: .didTapPreviousButton
+      case .restart: .view(.didTapRestart)
+      case .previous: .view(.didTapPrevious)
       }
     }
   }
