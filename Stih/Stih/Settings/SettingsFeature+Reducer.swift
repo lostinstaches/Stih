@@ -40,6 +40,8 @@ struct SettingsFeature {
   enum Destination {
     case alert(AlertState<Alert>)
     @ReducerCaseIgnored
+    case howItWorks
+    @ReducerCaseIgnored
     case privacy
 
     enum Alert: Equatable {
@@ -57,6 +59,7 @@ struct SettingsFeature {
     case handleReminderDenied
 
     enum View: Equatable {
+      case didDismissSheet
       case didTapDone
       case didTapFeedback
       case didTapFewer
@@ -72,7 +75,6 @@ struct SettingsFeature {
 
     enum Delegate: Equatable {
       case didClose
-      case didTapHowItWorks
     }
   }
 
@@ -81,6 +83,10 @@ struct SettingsFeature {
   var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
+      case .view(.didDismissSheet):
+        state.destination = nil
+        return .none
+
       case .view(.didTapDone):
         return .send(.delegate(.didClose))
 
@@ -96,7 +102,8 @@ struct SettingsFeature {
         return .none
 
       case .view(.didTapHowItWorks):
-        return .send(.delegate(.didTapHowItWorks))
+        state.destination = .howItWorks
+        return .none
 
       case .view(.didTapMore):
         guard let more = state.poemsPerDay.more else { return .none }

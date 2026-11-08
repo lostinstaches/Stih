@@ -46,8 +46,6 @@ struct AppFlow {
 
   @Reducer
   enum Destination {
-    @ReducerCaseIgnored
-    case howItWorks
     case onboarding(OnboardingFeature)
     case reminderPrompt(ReminderPromptFeature)
     case settings(SettingsFeature)
@@ -110,10 +108,6 @@ struct AppFlow {
 
       case .today(.delegate(.didTapSettings)):
         state.destination = .settings(SettingsFeature.State())
-        return .none
-
-      case .destination(.presented(.settings(.delegate(.didTapHowItWorks)))):
-        state.destination = .howItWorks
         return .none
 
       case .destination(.presented(.studio(.delegate(.didClose)))),

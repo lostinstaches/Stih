@@ -64,9 +64,21 @@ struct SettingsView: View {
     }
     .background(StihColor.sheet)
     .alert(self.$store.scope(state: \.destination?.alert, action: \.destination.alert))
-    .sheet(isPresented: Binding(get: { self.store.destination == .privacy }, set: { _ in self.store.send(.destination(.dismiss)) })) {
+    .sheet(isPresented: self.isShowing(.privacy)) {
       PrivacyView()
     }
+    .sheet(isPresented: self.isShowing(.howItWorks)) {
+      ScrollView {
+        HowItWorksView()
+          .padding(Constants.howItWorksInset)
+      }
+      .background(StihColor.cream)
+      .presentationDragIndicator(.visible)
+    }
+  }
+
+  private func isShowing(_ destination: SettingsFeature.Destination.State) -> Binding<Bool> {
+    Binding(get: { self.store.destination == destination }, set: { _ in send(.didDismissSheet) })
   }
 
   // MARK: - Daily
@@ -224,6 +236,7 @@ struct SettingsView: View {
     static let timeHeight: CGFloat = 60
     static let stepperWidth: CGFloat = 36
     static let stepperValueWidth: CGFloat = 28
+    static let howItWorksInset: CGFloat = 24
   }
 }
 
