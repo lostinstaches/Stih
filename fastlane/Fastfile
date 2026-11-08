@@ -41,4 +41,19 @@ platform :ios do
     )
     upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
   end
+
+  desc "Upload App Store metadata and screenshots for the version in Prepare for Submission; submit:true sends it to review"
+  lane :release do |options|
+    upload_to_app_store(
+      api_key: asc_key,
+      app_version: get_version_number(xcodeproj: PROJECT, target: SCHEME),
+      skip_binary_upload: true,
+      overwrite_screenshots: true,
+      force: true,
+      precheck_include_in_app_purchases: false,
+      submit_for_review: options.fetch(:submit, false),
+      automatic_release: true,
+      submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
+    )
+  end
 end

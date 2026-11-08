@@ -39,6 +39,14 @@ Register a device for development builds: fastlane register name:'iPhone' udid:'
 
 Build and upload a new build to TestFlight
 
+### ios release
+
+```sh
+[bundle exec] fastlane ios release
+```
+
+Upload App Store metadata and screenshots for the version in Prepare for Submission; submit:true sends it to review
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
