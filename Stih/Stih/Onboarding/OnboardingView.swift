@@ -9,6 +9,8 @@ import SwiftUI
 @ViewAction(for: OnboardingFeature.self)
 struct OnboardingView: View {
   @Bindable var store: StoreOf<OnboardingFeature>
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var hasAppeared = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -17,6 +19,7 @@ struct OnboardingView: View {
       switch self.store.page {
       case .why(let headline):
         self.why(headline)
+          .onAppear { self.hasAppeared = true }
 
       case .how:
         FixedHeightSpacer(Constants.barToTitle)
@@ -75,27 +78,14 @@ struct OnboardingView: View {
       FlowLayout(spacing: Constants.headlineWordSpacing, lineSpacing: Constants.headlineLineSpacing) {
         ForEach(["A", "poem", "you", "know", "by"], id: \.self) { Text($0) }
 
-        switch headline {
-        case .hidden:
-          Button { send(.didTapHiddenWord, animation: .default) } label: {
-            Rectangle()
-              .fill(StihColor.red)
-              .frame(width: Constants.gapWidth, height: Constants.gapHeight)
-          }
-          .buttonStyle(.plain)
-          .accessibilityLabel("Reveal the hidden word")
-
-        case .revealed:
-          Text("heart")
-            .foregroundStyle(StihColor.red)
-            .transition(.opacity)
-        }
+        WhyHiddenWord(isHidden: headline == .hidden) { send(.didTapHiddenWord) }
 
         ForEach(["goes", "everywhere", "with", "you."], id: \.self) { Text($0) }
       }
       .font(.literata(.semiBold, size: Constants.headlineSize, relativeTo: .largeTitle))
       .accessibilityElement(children: .contain)
       .accessibilityAddTraits(.isHeader)
+      .rise(self.hasAppeared, after: Constants.headlineDelay, reduceMotion: self.reduceMotion)
 
       FixedHeightSpacer(Constants.headlineToBody)
 
@@ -104,6 +94,7 @@ struct OnboardingView: View {
         .foregroundStyle(StihColor.mutedStrong)
         .lineSpacing(Constants.bodyLineSpacing)
         .fixedSize(horizontal: false, vertical: true)
+        .rise(self.hasAppeared, after: Constants.firstParagraphDelay, reduceMotion: self.reduceMotion)
 
       FixedHeightSpacer(Constants.paragraphGap)
 
@@ -111,6 +102,7 @@ struct OnboardingView: View {
         .font(.literata(.regular, size: Constants.bodySize, relativeTo: .body))
         .foregroundStyle(StihColor.mutedStrong)
         .lineSpacing(Constants.bodyLineSpacing)
+        .rise(self.hasAppeared, after: Constants.secondParagraphDelay, reduceMotion: self.reduceMotion)
 
       FixedHeightSpacer(Constants.headlineToBody)
 
@@ -220,8 +212,9 @@ struct OnboardingView: View {
     static let headlineSize: CGFloat = 34
     static let headlineWordSpacing: CGFloat = 8
     static let headlineLineSpacing: CGFloat = 0
-    static let gapWidth: CGFloat = 104
-    static let gapHeight: CGFloat = 28
+    static let headlineDelay: Double = 0.15
+    static let firstParagraphDelay: Double = 0.9
+    static let secondParagraphDelay: Double = 1.2
     static let headlineToBody: CGFloat = 28
     static let bodySize: CGFloat = 17
     static let bodyLineSpacing: CGFloat = 6
@@ -245,5 +238,65 @@ struct OnboardingView: View {
     static let rowInset: CGFloat = 16
     static let rowVerticalInset: CGFloat = 8
     static let rowHeight: CGFloat = 64
+  }
+}
+
+private struct WhyHiddenWord: View {
+  let isHidden: Bool
+  let didTap: () -> Void
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isPulsing = false
+
+  var body: some View {
+    Text("heart")
+      .foregroundStyle(StihColor.red)
+      .opacity(self.isHidden ? 0 : 1)
+      .offset(y: self.isHidden ? Constants.rise : 0)
+      .animation(self.reduceMotion ? nil : .easeOut(duration: Constants.inkDuration).delay(Constants.inkDelay), value: self.isHidden)
+      .overlay {
+        Rectangle()
+          .fill(StihColor.red)
+          .frame(height: Constants.blockHeight)
+          .scaleEffect(x: self.isHidden ? (self.isPulsing ? Constants.pulseScale : 1) : 0, y: 1, anchor: self.isHidden ? .center : .trailing)
+          .animation(self.blockAnimation, value: self.isPulsing)
+          .animation(self.reduceMotion ? nil : Constants.wipe, value: self.isHidden)
+      }
+      .contentShape(Rectangle())
+      .onTapGesture {
+        if self.isHidden {
+          self.didTap()
+        }
+      }
+      .onAppear {
+        self.isPulsing = !self.reduceMotion
+      }
+      .accessibilityLabel(self.isHidden ? "Hidden word" : "heart")
+      .accessibilityHint(self.isHidden ? "Shows the word" : "")
+      .accessibilityAddTraits(self.isHidden ? .isButton : [])
+  }
+
+  private var blockAnimation: Animation? {
+    guard self.isHidden, !self.reduceMotion else { return nil }
+    return .easeInOut(duration: Constants.pulseDuration).repeatForever(autoreverses: true).delay(Constants.pulseDelay)
+  }
+
+  private enum Constants {
+    static let blockHeight: CGFloat = 28
+    static let rise: CGFloat = 8
+    static let pulseScale: CGFloat = 1.06
+    static let pulseDuration: Double = 0.8
+    static let pulseDelay: Double = 1.4
+    static let wipe = Animation.timingCurve(0.2, 0.7, 0.2, 1, duration: 0.48)
+    static let inkDuration: Double = 0.42
+    static let inkDelay: Double = 0.26
+  }
+}
+
+private extension View {
+  func rise(_ isVisible: Bool, after delay: Double, reduceMotion: Bool) -> some View {
+    self
+      .opacity(isVisible || reduceMotion ? 1 : 0)
+      .offset(y: isVisible || reduceMotion ? 0 : 10)
+      .animation(reduceMotion ? nil : .timingCurve(0.2, 0.7, 0.2, 1, duration: 0.52).delay(delay), value: isVisible)
   }
 }
