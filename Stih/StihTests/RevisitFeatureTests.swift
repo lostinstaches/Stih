@@ -46,7 +46,7 @@ struct RevisitFeatureTests {
     await store.send(.view(.didTapRecall(.forgot)))
 
     // then
-    #expect(store.state.poems[0].progress.lastRevisit == Day(rawValue: 9_510))
+    #expect(store.state.poems[0].progress.lastRevisit?.day == Day(rawValue: 9_510))
     #expect(store.state.poems[0].progress.due == Day(rawValue: 9_511))
     await clock.advance(by: .seconds(4))
     await store.receive(.delegate(.didFinish))

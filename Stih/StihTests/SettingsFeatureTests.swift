@@ -21,7 +21,7 @@ struct SettingsFeatureTests {
           mastery: .byHeart,
           level: .all,
           due: Day(rawValue: 9_570),
-          lastRevisit: Day(rawValue: 9_500),
+          lastRevisit: .init(day: Day(rawValue: 9_500), wasDue: true),
           misses: [Poem.Word.ID(line: 0, index: 3): 2]
         )
       )

@@ -33,7 +33,7 @@ struct PoemStorageTests {
       mastery: .threeQuarters,
       level: .more,
       due: Day(rawValue: 9_531),
-      lastRevisit: Day(rawValue: 9_510),
+      lastRevisit: .init(day: Day(rawValue: 9_510), wasDue: false),
       misses: [Poem.Word.ID(line: 1, index: 4): 1.5]
     )
 

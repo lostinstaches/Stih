@@ -27,8 +27,8 @@ struct DailyQueueTests {
   func `poems already revisited today use up the daily count`() throws {
     // given
     let poems = [
-      try Self.makePoem(id: 0, mastery: .quarter, due: 1, lastRevisit: 0),
-      try Self.makePoem(id: 1, mastery: .quarter, due: 1, lastRevisit: 0),
+      try Self.makePoem(id: 0, mastery: .quarter, due: 1, lastRevisit: Poem.Progress.Revisit(day: Self.today, wasDue: true)),
+      try Self.makePoem(id: 1, mastery: .quarter, due: 1, lastRevisit: Poem.Progress.Revisit(day: Self.today, wasDue: true)),
       try Self.makePoem(id: 2, mastery: .new, due: 0, lastRevisit: nil),
       try Self.makePoem(id: 3, mastery: .new, due: 0, lastRevisit: nil),
     ]
@@ -39,6 +39,23 @@ struct DailyQueueTests {
     // then
     #expect(queue.map(\.id.rawValue) == [UUID(2)])
   }
+
+  @Test
+  func `practising a poem that was not due leaves the daily count alone`() throws {
+    // given
+    let poems = [
+      try Self.makePoem(id: 0, mastery: .quarter, due: 1, lastRevisit: Poem.Progress.Revisit(day: Self.today, wasDue: false)),
+      try Self.makePoem(id: 1, mastery: .new, due: 0, lastRevisit: nil),
+      try Self.makePoem(id: 2, mastery: .new, due: 0, lastRevisit: nil),
+      try Self.makePoem(id: 3, mastery: .new, due: 0, lastRevisit: nil),
+    ]
+
+    // when
+    let queue = poems.dailyQueue(today: Self.today, perDay: PoemsPerDay.standard)
+
+    // then
+    #expect(queue.map(\.id.rawValue) == [UUID(1), UUID(2), UUID(3)])
+  }
 }
 
 // MARK: - Helpers
@@ -46,7 +63,7 @@ struct DailyQueueTests {
 extension DailyQueueTests {
   static let today = Day(rawValue: 9_510)
 
-  static func makePoem(id: Int, mastery: Mastery, due: Int, lastRevisit: Int?) throws -> Poem {
+  static func makePoem(id: Int, mastery: Mastery, due: Int, lastRevisit: Poem.Progress.Revisit?) throws -> Poem {
     try #require(
       Poem(
         id: Poem.ID(rawValue: UUID(id)),
@@ -58,7 +75,7 @@ extension DailyQueueTests {
           mastery: mastery,
           level: .few,
           due: Self.today.adding(days: due),
-          lastRevisit: lastRevisit.map { Self.today.adding(days: $0) },
+          lastRevisit: lastRevisit,
           misses: [:]
         )
       )

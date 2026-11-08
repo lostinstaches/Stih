@@ -36,7 +36,7 @@ struct ProgressTests {
 
     // then
     #expect(verdict == .almost)
-    #expect(poem.progress == Poem.Progress(mastery: .half, level: .all, due: Self.today.adding(days: 1), lastRevisit: Self.today, misses: [:]))
+    #expect(poem.progress == Poem.Progress(mastery: .half, level: .all, due: Self.today.adding(days: 1), lastRevisit: .init(day: Self.today, wasDue: true), misses: [:]))
   }
 
   @Test
@@ -49,7 +49,7 @@ struct ProgressTests {
 
     // then
     #expect(verdict == .forgot)
-    #expect(poem.progress == Poem.Progress(mastery: .quarter, level: .few, due: Self.today.adding(days: 1), lastRevisit: Self.today, misses: [:]))
+    #expect(poem.progress == Poem.Progress(mastery: .quarter, level: .few, due: Self.today.adding(days: 1), lastRevisit: .init(day: Self.today, wasDue: true), misses: [:]))
   }
 
   @Test
@@ -63,7 +63,20 @@ struct ProgressTests {
 
     // then
     #expect(verdict == .countedAsAlmost(openedWords: 1))
-    #expect(poem.progress == Poem.Progress(mastery: .half, level: .few, due: Self.today.adding(days: 1), lastRevisit: Self.today, misses: [hope: 1]))
+    #expect(poem.progress == Poem.Progress(mastery: .half, level: .few, due: Self.today.adding(days: 1), lastRevisit: .init(day: Self.today, wasDue: true), misses: [hope: 1]))
+  }
+
+  @Test
+  func `practising before the due date records the revisit as not due`() throws {
+    // given
+    var poem = try Self.makePoem(mastery: .half, level: .more, misses: [:])
+    poem.progress.due = Self.today.adding(days: 5)
+
+    // when
+    _ = poem.revisit(answer: .almost, level: .more, hidden: Self.openings, opened: [], today: Self.today)
+
+    // then
+    #expect(poem.progress.lastRevisit == .init(day: Self.today, wasDue: false))
   }
 
   @Test

@@ -27,6 +27,7 @@ struct ProgressRecord: Codable {
   let level: Int
   let due: Int
   let lastRevisit: Int?
+  let lastRevisitWasDue: Bool?
   let misses: [MissRecord]
 }
 
@@ -91,7 +92,8 @@ extension PoemLibraryFile {
             mastery: $0.progress.mastery.rawValue,
             level: $0.progress.level.rawValue,
             due: $0.progress.due.rawValue,
-            lastRevisit: $0.progress.lastRevisit?.rawValue,
+            lastRevisit: $0.progress.lastRevisit?.day.rawValue,
+            lastRevisitWasDue: $0.progress.lastRevisit?.wasDue,
             misses: $0.progress.misses
               .sorted { ($0.key.line, $0.key.index) < ($1.key.line, $1.key.index) }
               .map { MissRecord(line: $0.key.line, index: $0.key.index, count: $0.value) }
@@ -120,7 +122,7 @@ extension PoemLibraryFile {
       mastery: mastery,
       level: level,
       due: Day(rawValue: progress.due),
-      lastRevisit: progress.lastRevisit.map(Day.init(rawValue:)),
+      lastRevisit: progress.lastRevisit.map { Poem.Progress.Revisit(day: Day(rawValue: $0), wasDue: progress.lastRevisitWasDue ?? true) },
       misses: Dictionary(
         progress.misses.map { (Poem.Word.ID(line: $0.line, index: $0.index), $0.count) },
         uniquingKeysWith: { first, _ in first }

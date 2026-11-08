@@ -7,7 +7,7 @@ import Foundation
 
 extension Collection where Element == Poem {
   func dailyQueue(today: Day, perDay: PoemsPerDay) -> [Poem] {
-    let revisitedToday = self.count { $0.progress.lastRevisit == today }
+    let revisitedToday = self.count { $0.progress.lastRevisit == Poem.Progress.Revisit(day: today, wasDue: true) }
     return self
       .filter { $0.progress.due <= today }
       .enumerated()

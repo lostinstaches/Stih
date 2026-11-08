@@ -79,11 +79,16 @@ extension Poem {
     var mastery: Mastery
     var level: HidingLevel
     var due: Day
-    var lastRevisit: Day?
+    var lastRevisit: Revisit?
     var misses: [Word.ID: Double]
 
     static func new(due: Day) -> Progress {
       Progress(mastery: .new, level: .few, due: due, lastRevisit: nil, misses: [:])
+    }
+
+    struct Revisit: Equatable, Sendable {
+      let day: Day
+      let wasDue: Bool
     }
   }
 
@@ -100,6 +105,7 @@ extension Poem {
 
   mutating func revisit(answer: Recall, level: HidingLevel, hidden: Set<Word.ID>, opened: Set<Word.ID>, today: Day) -> Verdict {
     let isClean = self.recallScore(hidden: hidden, opened: opened) >= Self.cleanRecallScore
+    let wasDue = self.progress.due <= today
     let verdict: Verdict
     switch answer {
     case .knewIt where isClean:
@@ -120,7 +126,7 @@ extension Poem {
       self.progress.due = today.adding(days: 1)
       verdict = .forgot
     }
-    self.progress.lastRevisit = today
+    self.progress.lastRevisit = Progress.Revisit(day: today, wasDue: wasDue)
     for id in opened.intersection(hidden) {
       self.progress.misses[id, default: 0] += 1
     }
