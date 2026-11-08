@@ -133,7 +133,7 @@ struct RevisitView: View {
             ForEach(line.words) { word in
               RevisitWordView(
                 word: word,
-                isMasked: self.store.state.isMasked(word),
+                isMasked: self.store.state.isMasked(word.id),
                 color: self.color(of: word, in: line),
                 blockColor: line.id == self.store.cursor ? StihColor.red : StihColor.ink,
                 revealOrder: revealOrder[word.id] ?? 0,

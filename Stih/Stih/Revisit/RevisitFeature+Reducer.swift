@@ -85,7 +85,7 @@ struct RevisitFeature {
         return self.pause(&state)
 
       case .view(.didTapHiddenWord(let id)):
-        guard state.hidden.contains(id) else { return .none }
+        guard state.isMasked(id) else { return .none }
         state.opened.insert(id)
         return .none
 

@@ -32,8 +32,8 @@ extension RevisitFeature.State {
     self.stage = .checking
   }
 
-  func isMasked(_ word: Poem.Word) -> Bool {
-    !self.isRevealed && word.id.line >= self.cursor && self.hidden.contains(word.id) && !self.opened.contains(word.id)
+  func isMasked(_ id: Poem.Word.ID) -> Bool {
+    !self.isRevealed && id.line >= self.cursor && self.hidden.contains(id) && !self.opened.contains(id)
   }
 
   var revealOrder: [Poem.Word.ID: Int] {
