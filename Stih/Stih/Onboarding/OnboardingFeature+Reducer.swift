@@ -80,7 +80,11 @@ struct OnboardingFeature {
         state.studio = StudioFeature.State()
         return .none
 
-      case .view(.didTapSkip), .view(.didTapStart):
+      case .view(.didTapSkip):
+        state.$hasSeenOnboarding.withLock { $0 = true }
+        return .send(.delegate(.didFinish))
+
+      case .view(.didTapStart):
         let today = Day(self.now, calendar: self.calendar)
         let picked = state.starters
           .filter { state.picked.contains($0.id) }
