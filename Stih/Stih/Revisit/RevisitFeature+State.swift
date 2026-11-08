@@ -48,7 +48,8 @@ extension Verdict {
     switch self {
     case .knewIt(let days): days == 1 ? "Knew it — back tomorrow" : "Knew it — back in \(days) days"
     case .almost: "Almost — back tomorrow"
-    case .countedAsAlmost(let opened): "Counted as almost — \(opened) \(opened == 1 ? "word" : "words") opened"
+    case .countedAsAlmost(.openedWords(let opened)): "Counted as almost — \(opened) \(opened == 1 ? "word" : "words") opened"
+    case .countedAsAlmost(.easierLevel): "Counted as almost — easier level"
     case .forgot: "Forgot — back tomorrow"
     }
   }

@@ -6,11 +6,11 @@ import Testing
 @Suite
 struct ProgressTests {
   @Test(arguments: [
-    KnewIt(from: .new, to: .quarter, days: 1),
-    KnewIt(from: .quarter, to: .half, days: 3),
-    KnewIt(from: .half, to: .threeQuarters, days: 7),
-    KnewIt(from: .threeQuarters, to: .byHeart, days: 21),
-    KnewIt(from: .byHeart, to: .byHeart, days: 60),
+    KnewIt(from: .new, to: .quarter, days: 1, level: .few),
+    KnewIt(from: .quarter, to: .half, days: 3, level: .more),
+    KnewIt(from: .half, to: .threeQuarters, days: 7, level: .more),
+    KnewIt(from: .threeQuarters, to: .byHeart, days: 21, level: .all),
+    KnewIt(from: .byHeart, to: .byHeart, days: 60, level: .all),
   ])
   func `knew it climbs one mastery step and spaces the next review out`(step: KnewIt) throws {
     // given
@@ -23,7 +23,7 @@ struct ProgressTests {
     #expect(verdict == .knewIt(daysUntilNextReview: step.days))
     #expect(poem.progress.mastery == step.to)
     #expect(poem.progress.due == Self.today.adding(days: step.days))
-    #expect(poem.progress.level == step.to.suggestedLevel)
+    #expect(poem.progress.level == step.level)
   }
 
   @Test
@@ -62,8 +62,22 @@ struct ProgressTests {
     let verdict = poem.revisit(answer: .knewIt, level: .few, hidden: Self.openings, opened: [hope], today: Self.today)
 
     // then
-    #expect(verdict == .countedAsAlmost(openedWords: 1))
+    #expect(verdict == .countedAsAlmost(.openedWords(1)))
     #expect(poem.progress == Poem.Progress(mastery: .half, level: .few, due: Self.today.adding(days: 1), lastRevisit: .init(day: Self.today, wasDue: true), misses: [hope: 1]))
+  }
+
+  @Test
+  func `knew it at an easier level than suggested counts as almost`() throws {
+    // given
+    var poem = try Self.makePoem(mastery: .half, level: .more, misses: [:])
+
+    // when
+    let verdict = poem.revisit(answer: .knewIt, level: .few, hidden: Self.openings, opened: [], today: Self.today)
+
+    // then
+    #expect(verdict == .countedAsAlmost(.easierLevel))
+    #expect(poem.progress.mastery == .half)
+    #expect(poem.progress.due == Self.today.adding(days: 1))
   }
 
   @Test
@@ -102,6 +116,7 @@ extension ProgressTests {
     let from: Mastery
     let to: Mastery
     let days: Int
+    let level: HidingLevel
 
     var testDescription: String {
       "\(self.from) → \(self.to)"

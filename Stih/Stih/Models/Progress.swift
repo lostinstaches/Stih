@@ -70,8 +70,13 @@ enum Recall: Equatable, Sendable {
 enum Verdict: Equatable, Sendable {
   case knewIt(daysUntilNextReview: Int)
   case almost
-  case countedAsAlmost(openedWords: Int)
+  case countedAsAlmost(Reason)
   case forgot
+
+  enum Reason: Equatable, Sendable {
+    case openedWords(Int)
+    case easierLevel
+  }
 }
 
 extension Poem {
@@ -105,10 +110,11 @@ extension Poem {
 
   mutating func revisit(answer: Recall, level: HidingLevel, hidden: Set<Word.ID>, opened: Set<Word.ID>, today: Day) -> Verdict {
     let isClean = self.recallScore(hidden: hidden, opened: opened) >= Self.cleanRecallScore
+    let isAtSuggestedLevel = level >= self.progress.level
     let wasDue = self.progress.due <= today
     let verdict: Verdict
     switch answer {
-    case .knewIt where isClean:
+    case .knewIt where isClean && isAtSuggestedLevel:
       let days = self.progress.mastery.daysUntilNextReviewWhenKnown
       self.progress.mastery = self.progress.mastery.promoted
       self.progress.level = max(level, self.progress.mastery.suggestedLevel)
@@ -118,7 +124,7 @@ extension Poem {
     case .knewIt, .almost:
       self.progress.level = level
       self.progress.due = today.adding(days: 1)
-      verdict = answer == .knewIt ? .countedAsAlmost(openedWords: opened.intersection(hidden).count) : .almost
+      verdict = answer == .knewIt ? .countedAsAlmost(isClean ? .easierLevel : .openedWords(opened.intersection(hidden).count)) : .almost
 
     case .forgot:
       self.progress.mastery = self.progress.mastery.demoted

@@ -105,7 +105,7 @@ struct RevisitFeatureTests {
       Issue.record("Expected an answer")
       return
     }
-    #expect(answer.verdict == .countedAsAlmost(openedWords: 1))
+    #expect(answer.verdict == .countedAsAlmost(.openedWords(1)))
     await clock.run()
   }
 
