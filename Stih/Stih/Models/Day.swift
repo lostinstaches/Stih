@@ -14,7 +14,7 @@ struct Day: Hashable, Comparable, Sendable {
 
   init(_ date: Date, calendar: Calendar) {
     let components = calendar.dateComponents([.year, .month, .day], from: date)
-    let midnight = Self.utc.date(from: components) ?? date
+    guard let midnight = Self.utc.date(from: components) else { preconditionFailure("A calendar day always has a UTC midnight") }
     self.rawValue = Int((midnight.timeIntervalSinceReferenceDate / Self.secondsPerDay).rounded(.down))
   }
 
