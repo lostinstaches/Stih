@@ -30,7 +30,7 @@ extension Poem {
   }
 
   var teaserWordID: Word.ID? {
-    self.openingLines.last?.words.last?.id
+    self.openingLines.last?.words.last { $0.weight != .punctuation }?.id
   }
 
   private static func comparable(_ text: String) -> String {

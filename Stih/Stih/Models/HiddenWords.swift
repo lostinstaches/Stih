@@ -7,7 +7,7 @@ import Foundation
 
 extension Poem {
   func hiddenWords(at level: HidingLevel, using generator: inout some RandomNumberGenerator) -> Set<Word.ID> {
-    let words = self.words
+    let words = self.words.filter { $0.weight != .punctuation }
     let target = words.reduce(0) { $0 + $1.weight.rawValue } * level.coverage
     let ranked = words
       .map { word in (word: word, score: self.score(of: word), tieBreak: UInt64.random(in: .min ... .max, using: &generator)) }

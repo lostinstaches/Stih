@@ -30,6 +30,19 @@ struct HiddenWordsTests {
     // then
     #expect(hidden == [.init(line: 0, index: 1), .init(line: 0, index: 3)])
   }
+
+  @Test
+  func `all hides every word but never a dash`() throws {
+    // given
+    let poem = try Self.makePoem(text: "Burning — turning", misses: [:])
+    var generator = ZeroGenerator()
+
+    // when
+    let hidden = poem.hiddenWords(at: .all, using: &generator)
+
+    // then
+    #expect(hidden == [.init(line: 0, index: 0), .init(line: 0, index: 2)])
+  }
 }
 
 // MARK: - Helpers

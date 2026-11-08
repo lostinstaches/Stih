@@ -49,24 +49,30 @@ struct Poem: Equatable, Identifiable, Sendable {
       var earlierLineEnds: [String] = []
       for (lineInStanza, words) in stanza.enumerated() {
         let lineIndex = lines.count
-        let lineEnd = Self.bare(words[words.count - 1])
+        let wordIndices = words.indices.filter { Self.isWord(words[$0]) }
+        let lineEnd = wordIndices.last.map { Self.bare(words[$0]) }
         let words = words.enumerated().map { wordIndex, word in
           Word(
             id: Word.ID(line: lineIndex, index: wordIndex),
             text: String(word),
-            weight: Self.weight(
-              of: Self.bare(word),
-              isFirst: wordIndex == 0,
-              isLast: wordIndex == words.count - 1,
-              opensStanza: lineInStanza == 0,
-              earlierLineEnds: earlierLineEnds
-            )
+            weight: Self.isWord(word)
+              ? Self.weight(
+                of: Self.bare(word),
+                isFirst: wordIndex == wordIndices.first,
+                isLast: wordIndex == wordIndices.last,
+                opensStanza: lineInStanza == 0,
+                earlierLineEnds: earlierLineEnds
+              )
+              : .punctuation
           )
         }
         lines.append(Line(id: lineIndex, stanza: stanzaIndex, words: words))
-        earlierLineEnds.append(lineEnd)
+        if let lineEnd {
+          earlierLineEnds.append(lineEnd)
+        }
       }
     }
+    guard lines.contains(where: { $0.words.contains { $0.weight != .punctuation } }) else { return nil }
     return lines
   }
 
@@ -91,6 +97,10 @@ struct Poem: Equatable, Identifiable, Sendable {
 
   private static func rhymes(_ word: String, _ other: String) -> Bool {
     word.count >= Self.rhymeLength && other.count >= Self.rhymeLength && word.suffix(Self.rhymeLength) == other.suffix(Self.rhymeLength)
+  }
+
+  private static func isWord(_ token: Substring) -> Bool {
+    token.contains { $0.isLetter || $0.isNumber }
   }
 
   private static func bare(_ word: Substring) -> String {
@@ -138,6 +148,7 @@ extension Poem {
       case content = 0.5
       case rhymeCued = 0.3
       case small = 0.15
+      case punctuation = 0
     }
   }
 

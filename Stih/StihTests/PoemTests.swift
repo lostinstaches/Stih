@@ -63,6 +63,23 @@ struct PoemTests {
   }
 
   @Test
+  func `dashes are not words: no weight, and the rhyme is taken from the word before them`() throws {
+    // given
+    let text = "The stars are burning —\n— and someone keeps them turning"
+
+    // when
+    let poem = try #require(Self.makePoem(title: "", author: "", text: text))
+
+    // then
+    #expect(
+      poem.lines.map { $0.words.map(\.weight) } == [
+        [.stanzaOpening, .content, .content, .content, .punctuation],
+        [.punctuation, .lineOpening, .content, .content, .content, .rhymeCued],
+      ]
+    )
+  }
+
+  @Test
   func `a poem without blank lines opens a new stanza every four lines`() throws {
     // when
     let poem = try #require(Self.makePoem(title: "", author: "", text: "One\nTwo\nThree\nFour\nFive"))
@@ -72,7 +89,7 @@ struct PoemTests {
     #expect(poem.lines.map { $0.words[0].weight } == [.stanzaOpening, .lineOpening, .lineOpening, .lineOpening, .stanzaOpening])
   }
 
-  @Test(arguments: ["", "   ", "\n \n\t"])
+  @Test(arguments: ["", "   ", "\n \n\t", "— …\n-"])
   func `text without words is not a poem`(text: String) {
     // when / then
     #expect(Self.makePoem(title: "Title", author: "Author", text: text) == nil)
