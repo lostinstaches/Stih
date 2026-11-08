@@ -162,7 +162,7 @@ extension RevisitFeatureTests {
       $0.defaultFileStorage = .inMemory
       $0.withRandomNumberGenerator = WithRandomNumberGenerator(ZeroGenerator())
     } operation: {
-      let state = RevisitFeature.State(poem: poem, number: 1)
+      let state = RevisitFeature.State(poem: poem)
       state.$poems.withLock { $0 = [poem] }
       return TestStore(initialState: state) {
         RevisitFeature()

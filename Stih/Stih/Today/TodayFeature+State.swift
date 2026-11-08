@@ -21,8 +21,4 @@ extension TodayFeature.State {
   var nextReview: Day? {
     self.poems.nextRevisit(after: self.today)
   }
-
-  func number(of poem: Poem) -> Int {
-    (self.poems.index(id: poem.id) ?? 0) + 1
-  }
 }

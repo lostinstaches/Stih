@@ -3,6 +3,7 @@
 //  Stih
 //
 
+import ComposableArchitecture
 import Foundation
 
 extension Poem {
@@ -41,6 +42,12 @@ extension Poem {
     self.openingLines
       .map { line in line.words.map { $0.id == self.teaserWordID ? "hidden word" : $0.text }.joined(separator: " ") }
       .joined(separator: ", ")
+  }
+}
+
+extension IdentifiedArray where ID == Poem.ID, Element == Poem {
+  func number(of id: Poem.ID) -> Int {
+    (self.index(id: id) ?? 0) + 1
   }
 }
 

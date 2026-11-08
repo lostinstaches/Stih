@@ -19,7 +19,6 @@ struct RevisitFeature {
   struct State: Equatable {
     @Shared(.poems) var poems
     let poem: Poem
-    let number: Int
     var level: HidingLevel
     var hidden: Set<Poem.Word.ID>
     var opened: Set<Poem.Word.ID>
@@ -28,10 +27,9 @@ struct RevisitFeature {
     var isRevealed: Bool
     var stage: Stage
 
-    init(poem: Poem, number: Int) {
+    init(poem: Poem) {
       @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
       self.poem = poem
-      self.number = number
       self.level = poem.progress.level
       self.hidden = withRandomNumberGenerator { poem.hiddenWords(at: poem.progress.level, using: &$0) }
       self.opened = []

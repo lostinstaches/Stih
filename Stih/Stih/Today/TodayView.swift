@@ -146,7 +146,7 @@ struct TodayView: View {
 
   private func card(for poem: Poem) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text(poem.meta(number: self.store.state.number(of: poem)))
+      Text(poem.meta(number: self.store.poems.number(of: poem.id)))
         .font(.oswald(.regular, size: Constants.metaSize, relativeTo: .caption))
         .tracking(Constants.metaTracking)
         .foregroundStyle(StihColor.muted)
@@ -228,7 +228,7 @@ struct TodayView: View {
 
   private func row(for poem: Poem) -> some View {
     HStack(spacing: 0) {
-      Text(String(format: "%02d", self.store.state.number(of: poem)))
+      Text(String(format: "%02d", self.store.poems.number(of: poem.id)))
         .font(.oswald(.medium, size: Constants.rowNumberSize, relativeTo: .title3))
         .fixedSize()
         .frame(minWidth: Constants.rowNumberWidth, alignment: .leading)

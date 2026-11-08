@@ -102,8 +102,8 @@ struct AppFlow {
         return .none
 
       case .today(.delegate(.didSelectPoem(let id))):
-        guard let poem = state.today.poems[id: id], let index = state.today.poems.index(id: id) else { return .none }
-        state.path.append(.revisit(RevisitFeature.State(poem: poem, number: index + 1)))
+        guard let poem = state.today.poems[id: id] else { return .none }
+        state.path.append(.revisit(RevisitFeature.State(poem: poem)))
         return .none
 
       case .today(.delegate(.didTapSettings)):
@@ -119,7 +119,7 @@ struct AppFlow {
 
       case .destination(.presented(.studio(.delegate(.didSaveAndStart(let poem))))):
         state.destination = nil
-        state.path.append(.revisit(RevisitFeature.State(poem: poem, number: state.today.poems.count)))
+        state.path.append(.revisit(RevisitFeature.State(poem: poem)))
         return .none
 
       case .path(.element(id: _, action: .revisit(.delegate(.didClose)))):

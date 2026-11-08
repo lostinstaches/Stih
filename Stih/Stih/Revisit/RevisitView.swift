@@ -20,7 +20,7 @@ struct RevisitView: View {
         VStack(alignment: .leading, spacing: 0) {
           FixedHeightSpacer(Constants.headerToMeta)
 
-          Text(self.store.poem.meta(number: self.store.number))
+          Text(self.store.poem.meta(number: self.store.poems.number(of: self.store.poem.id)))
             .font(.oswald(.regular, size: Constants.metaSize, relativeTo: .caption))
             .tracking(Constants.metaTracking)
             .foregroundStyle(StihColor.muted)
