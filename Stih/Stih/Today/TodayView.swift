@@ -14,6 +14,12 @@ struct TodayView: View {
     List {
       Group {
         VStack(alignment: .leading, spacing: 0) {
+          if self.store.isUnreadableNoticeShown {
+            self.unreadableNotice
+
+            FixedHeightSpacer(Constants.noticeToHeader)
+          }
+
           self.header
 
           FixedHeightSpacer(Constants.headerToCard)
@@ -82,6 +88,31 @@ struct TodayView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
+  }
+
+  private var unreadableNotice: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text("Stih couldn’t read your saved poems. A copy was kept safely.")
+        .font(.literata(.regular, size: Constants.noticeSize, relativeTo: .callout))
+        .foregroundStyle(StihColor.ink)
+        .fixedSize(horizontal: false, vertical: true)
+
+      Button("OK") { send(.didAcknowledgeUnreadableNotice) }
+        .font(.oswald(.medium, size: Constants.actionSize, relativeTo: .body))
+        .foregroundStyle(StihColor.red)
+        .frame(minHeight: Constants.minTapSize)
+        .buttonStyle(.plain)
+    }
+    .padding(.horizontal, Constants.noticeInset)
+    .padding(.top, Constants.noticeInset)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(StihColor.paper)
+    .overlay(alignment: .leading) {
+      Rectangle()
+        .fill(StihColor.red)
+        .frame(width: Constants.noticeRuleWidth)
+    }
+    .accessibilityElement(children: .contain)
   }
 
   private var queueCount: some View {
@@ -278,6 +309,10 @@ struct TodayView: View {
     static let plusSize: CGFloat = 28
     static let addButtonSize: CGFloat = 64
     static let addButtonInset: CGFloat = 12
+    static let noticeSize: CGFloat = 15
+    static let noticeInset: CGFloat = 14
+    static let noticeRuleWidth: CGFloat = 3
+    static let noticeToHeader: CGFloat = 12
     static let nextReviewFormat = Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide)
   }
 }

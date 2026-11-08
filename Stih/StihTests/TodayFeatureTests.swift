@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+@_spi(Internals) import Sharing
 import Testing
 
 @testable import Stih
@@ -22,6 +23,28 @@ struct TodayFeatureTests {
     await store.send(.alert(.presented(.didConfirmDelete(fire.id)))) {
       $0.alert = nil
       $0.$poems.withLock { $0 = [hope] }
+    }
+  }
+
+  @Test
+  func `an unreadable library shows a notice until it is acknowledged`() async throws {
+    // given
+    let library = URL.documentsDirectory.appending(path: "poems.json")
+    let backup = URL.documentsDirectory.appending(path: "poems-unreadable-1800000000.json")
+    defer { try? FileManager.default.removeItem(at: backup) }
+    let store = TestStore(initialState: TodayFeature.State()) {
+      TodayFeature()
+    } withDependencies: {
+      $0.calendar = Day.utc
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
+      $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
+      $0.defaultFileStorage = .inMemory(fileSystem: LockIsolated([library: Data("not a library".utf8)]))
+    }
+    #expect(store.state.isUnreadableNoticeShown)
+
+    // when / then
+    await store.send(.view(.didAcknowledgeUnreadableNotice)) {
+      $0.isUnreadableNoticeShown = false
     }
   }
 

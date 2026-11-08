@@ -18,12 +18,15 @@ struct TodayFeature {
     @Shared(.poems) var poems
     @SharedReader(.poemsPerDay) var poemsPerDay
     var today: Day
+    var isUnreadableNoticeShown: Bool
     @Presents var alert: AlertState<Action.Alert>?
 
     init() {
       @Dependency(\.calendar) var calendar
       @Dependency(\.date.now) var now
+      @SharedReader(.poems) var library
       self.today = Day(now, calendar: calendar)
+      self.isUnreadableNoticeShown = $library.loadError != nil
     }
   }
 
@@ -36,6 +39,7 @@ struct TodayFeature {
 
     enum View: Equatable {
       case onAppear
+      case didAcknowledgeUnreadableNotice
       case didTapAdd
       case didTapDelete(Poem.ID)
       case didTapPoem(Poem.ID)
@@ -61,6 +65,10 @@ struct TodayFeature {
       switch action {
       case .view(.onAppear):
         state.today = Day(self.now, calendar: self.calendar)
+        return .none
+
+      case .view(.didAcknowledgeUnreadableNotice):
+        state.isUnreadableNoticeShown = false
         return .none
 
       case .view(.didTapAdd):
