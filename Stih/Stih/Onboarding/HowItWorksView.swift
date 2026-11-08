@@ -44,7 +44,7 @@ struct HowItWorksView: View {
   }
 
   private func step(_ number: Int, title: String, @ViewBuilder detail: () -> some View) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 0) {
+    HStack(alignment: .center, spacing: 0) {
       Text(number, format: .number)
         .font(.oswald(.semiBold, size: Constants.numeralSize, relativeTo: .largeTitle))
         .frame(width: Constants.numeralWidth, alignment: .leading)
