@@ -48,11 +48,13 @@ struct StudioView: View {
         .focused(self.$focusedField, equals: .poem)
         .accessibilityLabel("Poem")
 
-      FixedHeightSpacer(Constants.sectionGap)
+      if self.store.canStart {
+        FixedHeightSpacer(Constants.sectionGap)
 
-      Button("Save and start") { send(.didTapSaveAndStart) }
-        .buttonStyle(BlockButtonStyle(kind: .red))
-        .disabled(!self.store.canSave)
+        Button("Save and start") { send(.didTapSaveAndStart) }
+          .buttonStyle(BlockButtonStyle(kind: .red))
+          .disabled(!self.store.canSave)
+      }
     }
     .foregroundStyle(StihColor.ink)
     .padding(.horizontal, Constants.screenInset)

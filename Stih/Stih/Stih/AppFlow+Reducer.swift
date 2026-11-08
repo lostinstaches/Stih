@@ -100,7 +100,7 @@ struct AppFlow {
         return self.rescheduleReminder(state)
 
       case .today(.delegate(.didTapAdd)):
-        state.destination = .studio(StudioFeature.State())
+        state.destination = .studio(StudioFeature.State(canStart: true))
         return .none
 
       case .today(.delegate(.didSelectPoem(let id))):

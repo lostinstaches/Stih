@@ -77,7 +77,7 @@ struct OnboardingFeature {
         return .none
 
       case .view(.didTapPasteOwn):
-        state.studio = StudioFeature.State()
+        state.studio = StudioFeature.State(canStart: false)
         return .none
 
       case .view(.didTapSkip):
@@ -105,7 +105,7 @@ struct OnboardingFeature {
         }
         return .none
 
-      case .studio(.presented(.delegate(.didClose))), .studio(.presented(.delegate(.didSaveAndStart))):
+      case .studio(.presented(.delegate(.didClose))):
         state.studio = nil
         return .none
 

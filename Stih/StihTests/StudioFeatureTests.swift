@@ -40,7 +40,7 @@ extension StudioFeatureTests {
   static func makeStore(title: String, author: String, text: String) -> TestStoreOf<StudioFeature> {
     TestStore(
       initialState: {
-        var state = StudioFeature.State()
+        var state = StudioFeature.State(canStart: true)
         state.poemTitle = title
         state.poemAuthor = author
         state.poemText = text

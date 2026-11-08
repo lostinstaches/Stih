@@ -21,12 +21,14 @@ struct StudioFeature {
     var poemTitle: String
     var poemAuthor: String
     var poemText: String
+    let canStart: Bool
     @Shared(.poems) var poems
     
-    init() {
+    init(canStart: Bool) {
       self.poemTitle = ""
       self.poemAuthor = ""
       self.poemText = ""
+      self.canStart = canStart
     }
   }
   
@@ -63,7 +65,7 @@ struct StudioFeature {
         return .send(.delegate(.didClose))
         
       case .view(.didTapSaveAndStart):
-        guard let poem = self.save(&state) else { return .none }
+        guard state.canStart, let poem = self.save(&state) else { return .none }
         return .send(.delegate(.didSaveAndStart(poem)))
         
       case .view(.binding), .delegate:

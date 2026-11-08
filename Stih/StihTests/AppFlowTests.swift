@@ -160,7 +160,7 @@ extension AppFlowTests {
     )
     return TestStore(
       initialState: {
-        var studio = StudioFeature.State()
+        var studio = StudioFeature.State(canStart: true)
         studio.poemTitle = draftTitle
         studio.poemText = draftText
         studio.$poems.withLock { $0 = [existingPoem] }
