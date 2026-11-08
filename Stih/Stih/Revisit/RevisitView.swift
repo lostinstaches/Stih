@@ -86,33 +86,16 @@ struct RevisitView: View {
       Spacer(minLength: 0)
 
       HStack(spacing: 0) {
-        Text("HIDE")
-          .font(.oswald(.regular, size: Constants.captionSize, relativeTo: .caption2))
-          .tracking(Constants.metaTracking)
-          .foregroundStyle(StihColor.muted)
-          .accessibilityHidden(true)
-
-        FixedWidthSpacer(Constants.levelToCaption)
-
-        HStack(spacing: 0) {
-          ForEach(HidingLevel.allCases, id: \.self) { level in
-            Button { send(.didSelectLevel(level)) } label: {
-              Text(level.name)
-                .font(.oswald(.semiBold, size: Constants.levelSize, relativeTo: .body))
-                .foregroundStyle(level == self.store.level ? StihColor.cream : StihColor.ink)
-                .padding(.horizontal, Constants.levelLabelInset)
-                .frame(minWidth: Constants.minTapSize, minHeight: Constants.levelHeight)
-                .background(level == self.store.level ? StihColor.red : .clear, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(level.accessibilityLabel)
-            .accessibilityAddTraits(level == self.store.level ? .isSelected : [])
+        ForEach(HidingLevel.allCases, id: \.self) { level in
+          Button { send(.didSelectLevel(level)) } label: {
+            LevelBars(level: level, isSelected: level == self.store.level)
           }
+          .buttonStyle(.plain)
+          .accessibilityLabel(level.accessibilityLabel)
+          .accessibilityAddTraits(level == self.store.level ? .isSelected : [])
         }
-        .padding(Constants.levelInset)
-        .background(StihColor.track, in: Capsule())
-        .disabled(self.store.isAnswered)
       }
+      .disabled(self.store.isAnswered)
       .accessibilityElement(children: .contain)
       .accessibilityLabel("Hidden words")
     }
@@ -253,12 +236,6 @@ struct RevisitView: View {
     static let contentInset: CGFloat = 4
     static let minTapSize: CGFloat = 44
     static let chevronSize: CGFloat = 20
-    static let levelSize: CGFloat = 15
-    static let levelHeight: CGFloat = 38
-    static let levelInset: CGFloat = 3
-    static let levelToCaption: CGFloat = 4
-    static let captionSize: CGFloat = 11
-    static let levelLabelInset: CGFloat = 12
     static let headerToMeta: CGFloat = 4
     static let metaSize: CGFloat = 12
     static let metaTracking: CGFloat = 2
@@ -291,19 +268,46 @@ struct RevisitView: View {
 }
 
 private extension HidingLevel {
-  var name: String {
-    switch self {
-    case .few: "Few"
-    case .more: "More"
-    case .all: "All"
-    }
-  }
-
   var accessibilityLabel: String {
     switch self {
     case .few: "Few words hidden"
     case .more: "More words hidden"
     case .all: "All words hidden"
     }
+  }
+}
+
+private struct LevelBars: View {
+  let level: HidingLevel
+  let isSelected: Bool
+
+  var body: some View {
+    VStack(spacing: Constants.barSpacing) {
+      ForEach(HidingLevel.allCases, id: \.self) { bar in
+        Rectangle()
+          .fill(self.color(isFilled: bar <= self.level))
+          .frame(width: Constants.barWidth, height: Constants.barHeight)
+      }
+    }
+    .frame(width: Constants.size, height: Constants.size)
+    .overlay {
+      if self.isSelected {
+        Rectangle().strokeBorder(StihColor.ink, lineWidth: Constants.outlineWidth)
+      }
+    }
+    .contentShape(Rectangle())
+  }
+
+  private func color(isFilled: Bool) -> Color {
+    guard isFilled else { return StihColor.track }
+    return self.isSelected ? StihColor.red : StihColor.ink
+  }
+
+  private enum Constants {
+    static let size: CGFloat = 44
+    static let barWidth: CGFloat = 24
+    static let barHeight: CGFloat = 4
+    static let barSpacing: CGFloat = 4
+    static let outlineWidth: CGFloat = 1.5
   }
 }
