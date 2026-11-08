@@ -250,9 +250,11 @@ private struct WhyHiddenWord: View {
   var body: some View {
     Text("heart")
       .foregroundStyle(StihColor.red)
-      .opacity(self.isHidden ? 0 : 1)
-      .offset(y: self.isHidden ? Constants.rise : 0)
-      .animation(self.reduceMotion ? nil : .easeOut(duration: Constants.inkDuration).delay(Constants.inkDelay), value: self.isHidden)
+      .mask(alignment: .leading) {
+        LinearGradient(stops: [.init(color: .black, location: 0.85), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing)
+          .scaleEffect(x: self.isHidden ? 0 : Constants.writeOvershoot, y: 1, anchor: .leading)
+          .animation(self.reduceMotion ? nil : .easeInOut(duration: Constants.writeDuration).delay(Constants.writeDelay), value: self.isHidden)
+      }
       .overlay {
         Rectangle()
           .fill(StihColor.red)
@@ -282,13 +284,13 @@ private struct WhyHiddenWord: View {
 
   private enum Constants {
     static let blockHeight: CGFloat = 28
-    static let rise: CGFloat = 8
     static let pulseScale: CGFloat = 1.06
     static let pulseDuration: Double = 0.8
     static let pulseDelay: Double = 1.4
     static let wipe = Animation.timingCurve(0.2, 0.7, 0.2, 1, duration: 0.48)
-    static let inkDuration: Double = 0.42
-    static let inkDelay: Double = 0.26
+    static let writeDuration: Double = 0.7
+    static let writeDelay: Double = 0.18
+    static let writeOvershoot: CGFloat = 1.2
   }
 }
 
