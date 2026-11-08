@@ -44,11 +44,60 @@ struct AppFlowTests {
     #expect(store.state.destination == nil)
     #expect(store.state.hasSeenReminderPrompt)
   }
+
+  @Test
+  func `becoming active on the next morning shows the poems due that day`() async throws {
+    // given
+    let losAngeles = try DayTests.calendar(timeZone: "America/Los_Angeles")
+    let monday = Day(rawValue: 9_443)
+    let poem = try Self.makePoem(id: 0, due: monday.adding(days: 1))
+    let store = Self.makeStore(poems: [poem], calendar: losAngeles, now: Date(timeIntervalSince1970: 1_794_294_000))
+    #expect(store.state.today.queue.isEmpty)
+
+    // when
+    store.dependencies.date.now = Date(timeIntervalSince1970: 1_794_328_200)
+    await store.send(.view(.didBecomeActive)) {
+      $0.today.today = monday.adding(days: 1)
+    }
+
+    // then
+    #expect(store.state.today.queue == [poem])
+  }
 }
 
 // MARK: - Helpers
 
 extension AppFlowTests {
+  static func makeStore(poems: [Poem], calendar: Calendar, now: Date) -> TestStoreOf<AppFlow> {
+    TestStore(
+      initialState: {
+        @Shared(.poems) var library
+        $library.withLock { $0 = IdentifiedArray(uniqueElements: poems) }
+        return AppFlow.State()
+      }()
+    ) {
+      AppFlow()
+    } withDependencies: {
+      $0.calendar = calendar
+      $0.date.now = now
+      $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
+      $0.defaultFileStorage = .inMemory
+    }
+  }
+
+  static func makePoem(id: Int, due: Day) throws -> Poem {
+    try #require(
+      Poem(
+        id: Poem.ID(rawValue: UUID(id)),
+        title: nil,
+        author: nil,
+        text: "Hope is the thing with feathers",
+        createdAt: Date(timeIntervalSince1970: 0),
+        progress: .new(due: due)
+      )
+    )
+  }
+
   static func makeStore(draftTitle: String, draftText: String) throws -> TestStoreOf<AppFlow> {
     let existingPoem = try #require(
       Poem(

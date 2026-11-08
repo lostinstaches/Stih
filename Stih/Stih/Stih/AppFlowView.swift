@@ -8,9 +8,11 @@
 import ComposableArchitecture
 import SwiftUI
 
+@ViewAction(for: AppFlow.self)
 struct AppFlowView: View {
   @Bindable var store: StoreOf<AppFlow>
-  
+  @Environment(\.scenePhase) private var scenePhase
+
   var body: some View {
     NavigationStack(path: self.$store.scope(state: \.path, action: \.path)) {
       TodayView(store: self.store.scope(state: \.today, action: \.today))
@@ -43,6 +45,11 @@ struct AppFlowView: View {
     .sheet(item: self.$store.scope(state: \.destination?.settings, action: \.destination.settings)) { store in
       SettingsView(store: store)
         .presentationDragIndicator(.visible)
+    }
+    .onChange(of: self.scenePhase, initial: true) {
+      if self.scenePhase == .active {
+        send(.didBecomeActive)
+      }
     }
   }
 

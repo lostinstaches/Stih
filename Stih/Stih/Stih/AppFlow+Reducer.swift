@@ -12,6 +12,7 @@ import Foundation
 struct AppFlow {
   @Dependency(\.calendar) var calendar
   @Dependency(\.date.now) var now
+  @Dependency(\.dayChangeService) var dayChangeService
   @Dependency(\.notificationService) var notificationService
 
   // MARK: - State
@@ -55,10 +56,20 @@ struct AppFlow {
 
   // MARK: - Action
 
-  enum Action {
+  enum Action: ViewAction {
+    case view(View)
     case today(TodayFeature.Action)
     case path(StackActionOf<Path>)
     case destination(PresentationAction<Destination.Action>)
+    case handleDayChange
+
+    enum View {
+      case didBecomeActive
+    }
+  }
+
+  private enum CancelID {
+    case dayChanges
   }
 
   // MARK: - Reducer
@@ -69,6 +80,19 @@ struct AppFlow {
     }
     Reduce { state, action in
       switch action {
+      case .view(.didBecomeActive):
+        state.today.today = Day(self.now, calendar: self.calendar)
+        return .run { [dayChangeService = self.dayChangeService] send in
+          for await _ in dayChangeService.dayChanges() {
+            await send(.handleDayChange)
+          }
+        }
+        .cancellable(id: CancelID.dayChanges, cancelInFlight: true)
+
+      case .handleDayChange:
+        state.today.today = Day(self.now, calendar: self.calendar)
+        return .none
+
       case .today(.delegate(.didTapAdd)):
         state.destination = .studio(StudioFeature.State())
         return .none
