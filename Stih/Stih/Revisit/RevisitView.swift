@@ -76,14 +76,23 @@ struct RevisitView: View {
 
       Spacer(minLength: 0)
 
-      VStack(spacing: 0) {
+      HStack(spacing: 0) {
+        Text("HIDE")
+          .font(.oswald(.regular, size: Constants.captionSize, relativeTo: .caption2))
+          .tracking(Constants.metaTracking)
+          .foregroundStyle(StihColor.muted)
+          .accessibilityHidden(true)
+
+        FixedWidthSpacer(Constants.levelToCaption)
+
         HStack(spacing: 0) {
           ForEach(HidingLevel.allCases, id: \.self) { level in
             Button { send(.didSelectLevel(level)) } label: {
-              Text(level.rawValue, format: .number)
+              Text(level.name)
                 .font(.oswald(.semiBold, size: Constants.levelSize, relativeTo: .body))
                 .foregroundStyle(level == self.store.level ? StihColor.cream : StihColor.ink)
-                .frame(width: Constants.minTapSize, height: Constants.levelHeight)
+                .padding(.horizontal, Constants.levelLabelInset)
+                .frame(minWidth: Constants.minTapSize, minHeight: Constants.levelHeight)
                 .background(level == self.store.level ? StihColor.red : .clear, in: Capsule())
             }
             .buttonStyle(.plain)
@@ -94,14 +103,6 @@ struct RevisitView: View {
         .padding(Constants.levelInset)
         .background(StihColor.track, in: Capsule())
         .disabled(self.store.isAnswered)
-
-        FixedHeightSpacer(Constants.levelToCaption)
-
-        Text(self.store.level.caption)
-          .font(.oswald(.regular, size: Constants.captionSize, relativeTo: .caption2))
-          .tracking(Constants.metaTracking)
-          .foregroundStyle(StihColor.muted)
-          .accessibilityHidden(true)
       }
       .accessibilityElement(children: .contain)
       .accessibilityLabel("Hidden words")
@@ -248,6 +249,7 @@ struct RevisitView: View {
     static let levelInset: CGFloat = 3
     static let levelToCaption: CGFloat = 4
     static let captionSize: CGFloat = 11
+    static let levelLabelInset: CGFloat = 12
     static let headerToMeta: CGFloat = 4
     static let metaSize: CGFloat = 12
     static let metaTracking: CGFloat = 2
@@ -278,11 +280,11 @@ struct RevisitView: View {
 }
 
 private extension HidingLevel {
-  var caption: String {
+  var name: String {
     switch self {
-    case .few: "FEW"
-    case .more: "MORE"
-    case .all: "ALL"
+    case .few: "Few"
+    case .more: "More"
+    case .all: "All"
     }
   }
 
