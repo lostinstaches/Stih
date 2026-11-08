@@ -12,14 +12,7 @@ struct TodayFeatureTests {
     // given
     let hope = try AppFlowTests.makePoem(id: 0, due: Day(rawValue: 9_510))
     let fire = try AppFlowTests.makePoem(id: 1, due: Day(rawValue: 9_520))
-    let store = TestStore(initialState: TodayFeature.State()) {
-      TodayFeature()
-    } withDependencies: {
-      $0.calendar = Day.utc
-      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
-      $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
-      $0.defaultFileStorage = .inMemory
-    }
+    let store = Self.makeStore()
     store.state.$poems.withLock { $0 = [hope, fire] }
 
     // when / then
@@ -29,6 +22,41 @@ struct TodayFeatureTests {
     await store.send(.alert(.presented(.didConfirmDelete(fire.id)))) {
       $0.alert = nil
       $0.$poems.withLock { $0 = [hope] }
+    }
+  }
+
+  @Test
+  func `when the daily count empties the queue, the next revisit is tomorrow`() async throws {
+    // given
+    let today = Day(rawValue: 9_510)
+    let revisited = try (0..<3).map { id in
+      var poem = try AppFlowTests.makePoem(id: id, due: today.adding(days: 3))
+      poem.progress.lastRevisit = .init(day: today, wasDue: true)
+      return poem
+    }
+    let waiting = try AppFlowTests.makePoem(id: 3, due: today)
+    let store = Self.makeStore()
+
+    // when
+    store.state.$poems.withLock { $0 = IdentifiedArray(uniqueElements: revisited + [waiting]) }
+
+    // then
+    #expect(store.state.queue.isEmpty)
+    #expect(store.state.nextReview == today.adding(days: 1))
+  }
+}
+
+// MARK: - Helpers
+
+extension TodayFeatureTests {
+  static func makeStore() -> TestStoreOf<TodayFeature> {
+    TestStore(initialState: TodayFeature.State()) {
+      TodayFeature()
+    } withDependencies: {
+      $0.calendar = Day.utc
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
+      $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
+      $0.defaultFileStorage = .inMemory
     }
   }
 }

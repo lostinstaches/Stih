@@ -19,7 +19,7 @@ extension TodayFeature.State {
   }
 
   var nextReview: Day? {
-    self.poems.map(\.progress.due).filter { $0 > self.today }.min()
+    self.poems.map { max($0.progress.due, self.today.adding(days: 1)) }.min()
   }
 
   func number(of poem: Poem) -> Int {
