@@ -17,6 +17,11 @@ platform :ios do
     run_tests(project: PROJECT, scheme: SCHEME, device: "iPhone 17 Pro", xcargs: "-skipMacroValidation -skipPackagePluginValidation")
   end
 
+  desc "Register a device for development builds: fastlane register name:'iPhone' udid:'...'"
+  lane :register do |options|
+    register_device(name: options.fetch(:name), udid: options.fetch(:udid), api_key: asc_key)
+  end
+
   desc "Build and upload a new build to TestFlight"
   lane :beta do
     api_key = asc_key
