@@ -64,6 +64,7 @@ struct RevisitView: View {
     }
     .background(StihColor.cream)
     .sensoryFeedback(.selection, trigger: self.store.level)
+    .sensoryFeedback(.impact(flexibility: .soft), trigger: self.store.isRevealed) { _, isRevealed in isRevealed }
     .sensoryFeedback(.impact(weight: .light), trigger: self.store.stage) { _, stage in
       guard case .answered = stage else { return false }
       return true

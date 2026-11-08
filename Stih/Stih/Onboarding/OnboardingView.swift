@@ -263,6 +263,7 @@ private struct WhyHiddenWord: View {
           .animation(self.blockAnimation, value: self.isPulsing)
           .animation(self.reduceMotion ? nil : Constants.wipe, value: self.isHidden)
       }
+      .sensoryFeedback(.impact(flexibility: .soft), trigger: self.isHidden) { _, isHidden in !isHidden }
       .contentShape(Rectangle())
       .onTapGesture {
         if self.isHidden {
