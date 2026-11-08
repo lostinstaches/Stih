@@ -93,6 +93,40 @@ struct RevisitFeatureTests {
     #expect(answer.verdict == .countedAsAlmost(openedWords: 1))
     await clock.run()
   }
+
+  @Test
+  func `changing the level after recall unlocks restarts from the first line and locks recall again`() async throws {
+    // given
+    let clock = TestClock()
+    let store = try Self.makeStore(text: "One\nTwo", clock: clock)
+    let one = Poem.Word.ID(line: 0, index: 0)
+    await store.send(.view(.didTapHiddenWord(one))) {
+      $0.opened = [one]
+    }
+    await store.send(.view(.didTapPlay)) {
+      $0.playback = .playing
+    }
+    await clock.advance(by: .seconds(4))
+    await store.receive(\.handleTick) {
+      $0.cursor = 1
+    }
+    await store.receive(\.handleTick) {
+      $0.cursor = 2
+      $0.stage = .checking
+      $0.playback = .paused
+    }
+
+    // when
+    await store.send(.view(.didSelectLevel(.more))) {
+      $0.level = .more
+      $0.opened = []
+      $0.cursor = 0
+      $0.stage = .reciting
+    }
+
+    // then
+    await store.send(.view(.didTapRecall(.knewIt)))
+  }
 }
 
 // MARK: - Helpers

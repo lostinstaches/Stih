@@ -140,13 +140,15 @@ struct RevisitFeature {
         return .cancel(id: CancelID.undo)
 
       case .view(.didSelectLevel(let level)):
-        guard level != state.level else { return .none }
+        guard level != state.level, !state.isAnswered else { return .none }
         let poem = state.poem
         state.level = level
         state.hidden = self.withRandomNumberGenerator { poem.hiddenWords(at: level, using: &$0) }
         state.opened = []
+        state.cursor = 0
         state.isRevealed = false
-        return .none
+        state.stage = .reciting
+        return self.pause(&state)
 
       case .handleTick:
         state.cursor += 1

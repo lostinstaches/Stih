@@ -22,6 +22,11 @@ extension RevisitFeature.State {
     let poem: Poem
   }
 
+  var isAnswered: Bool {
+    guard case .answered = self.stage else { return false }
+    return true
+  }
+
   mutating func unlockRecall() {
     guard self.stage == .reciting else { return }
     self.stage = .checking

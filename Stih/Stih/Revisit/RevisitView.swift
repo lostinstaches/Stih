@@ -93,6 +93,7 @@ struct RevisitView: View {
         }
         .padding(Constants.levelInset)
         .background(StihColor.track, in: Capsule())
+        .disabled(self.store.isAnswered)
 
         FixedHeightSpacer(Constants.levelToCaption)
 
