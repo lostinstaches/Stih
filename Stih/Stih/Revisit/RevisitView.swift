@@ -42,7 +42,16 @@ struct RevisitView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       .scrollBounceBehavior(.basedOnSize)
+      .mask {
+        VStack(spacing: 0) {
+          Color.black
+          LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+            .frame(height: Constants.scrollFade)
+        }
+      }
       .padding(.horizontal, Constants.screenInset)
+
+      FixedHeightSpacer(Constants.scrollToRecall)
 
       self.recall
         .padding(.horizontal, Constants.screenInset + Constants.contentInset)
@@ -264,7 +273,9 @@ struct RevisitView: View {
     static let wordSpacing: CGFloat = 5
     static let wrapSpacing: CGFloat = 4
     static let verseSize: CGFloat = 17
-    static let linesToRecall: CGFloat = 16
+    static let linesToRecall: CGFloat = 32
+    static let scrollFade: CGFloat = 32
+    static let scrollToRecall: CGFloat = 16
     static let labelToButtons: CGFloat = 10
     static let buttonSpacing: CGFloat = 8
     static let buttonHeight: CGFloat = 50
