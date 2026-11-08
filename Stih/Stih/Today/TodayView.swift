@@ -8,39 +8,61 @@ import SwiftUI
 
 @ViewAction(for: TodayFeature.self)
 struct TodayView: View {
-  let store: StoreOf<TodayFeature>
+  @Bindable var store: StoreOf<TodayFeature>
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 0) {
-        self.header
+    List {
+      Group {
+        VStack(alignment: .leading, spacing: 0) {
+          self.header
 
-        FixedHeightSpacer(Constants.headerToCard)
+          FixedHeightSpacer(Constants.headerToCard)
 
-        Group {
-          if let poem = self.store.featuredPoem {
-            self.card(for: poem)
-          } else {
-            self.emptyQueue
+          Group {
+            if let poem = self.store.featuredPoem {
+              self.card(for: poem)
+            } else {
+              self.emptyQueue
+            }
+
+            FixedHeightSpacer(Constants.cardToCollection)
+
+            if !self.store.collection.isEmpty {
+              self.collectionHeader
+            }
           }
+          .padding(.horizontal, Constants.contentInset)
+        }
 
-          FixedHeightSpacer(Constants.cardToCollection)
-
-          if !self.store.collection.isEmpty {
-            self.collection
+        ForEach(self.store.collection) { poem in
+          Button { send(.didTapPoem(poem.id)) } label: {
+            self.row(for: poem)
+          }
+          .buttonStyle(.plain)
+          .padding(.horizontal, Constants.contentInset)
+          .swipeActions(allowsFullSwipe: false) {
+            Button { send(.didTapDelete(poem.id)) } label: {
+              Label("Delete", systemImage: "trash")
+            }
+            .tint(StihColor.red)
           }
         }
-        .padding(.horizontal, Constants.contentInset)
 
         FixedHeightSpacer(Constants.addButtonSize + Constants.addButtonInset)
       }
-      .padding(.horizontal, Constants.screenInset)
+      .listRowInsets(EdgeInsets(top: 0, leading: Constants.screenInset, bottom: 0, trailing: Constants.screenInset))
+      .listRowSeparator(.hidden)
+      .listRowBackground(StihColor.cream)
     }
+    .listStyle(.plain)
+    .environment(\.defaultMinListRowHeight, 0)
+    .scrollContentBackground(.hidden)
     .scrollBounceBehavior(.basedOnSize)
     .background(StihColor.cream)
     .overlay(alignment: .bottomTrailing) {
       self.addButton
     }
+    .alert(self.$store.scope(state: \.alert, action: \.alert))
     .onAppear { send(.onAppear) }
   }
 
@@ -157,7 +179,7 @@ struct TodayView: View {
 
   // MARK: - Collection
 
-  private var collection: some View {
+  private var collectionHeader: some View {
     VStack(alignment: .leading, spacing: 0) {
       Text("BY HEART · \(self.store.poems.count)")
         .font(.oswald(.semiBold, size: Constants.labelSize, relativeTo: .caption))
@@ -170,13 +192,6 @@ struct TodayView: View {
       Rectangle()
         .fill(StihColor.ink)
         .frame(height: Constants.headerRuleHeight)
-
-      ForEach(self.store.collection) { poem in
-        Button { send(.didTapPoem(poem.id)) } label: {
-          self.row(for: poem)
-        }
-        .buttonStyle(.plain)
-      }
     }
   }
 

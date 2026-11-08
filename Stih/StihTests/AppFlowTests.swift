@@ -69,13 +69,7 @@ struct AppFlowTests {
 
 extension AppFlowTests {
   static func makeStore(poems: [Poem], calendar: Calendar, now: Date) -> TestStoreOf<AppFlow> {
-    TestStore(
-      initialState: {
-        @Shared(.poems) var library
-        $library.withLock { $0 = IdentifiedArray(uniqueElements: poems) }
-        return AppFlow.State()
-      }()
-    ) {
+    let store = TestStore(initialState: AppFlow.State()) {
       AppFlow()
     } withDependencies: {
       $0.calendar = calendar
@@ -83,6 +77,8 @@ extension AppFlowTests {
       $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
       $0.defaultFileStorage = .inMemory
     }
+    store.state.today.$poems.withLock { $0 = IdentifiedArray(uniqueElements: poems) }
+    return store
   }
 
   static func makePoem(id: Int, due: Day) throws -> Poem {

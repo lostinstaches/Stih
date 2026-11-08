@@ -15,9 +15,10 @@ struct TodayFeature {
 
   @ObservableState
   struct State: Equatable {
-    @SharedReader(.poems) var poems
+    @Shared(.poems) var poems
     @SharedReader(.poemsPerDay) var poemsPerDay
     var today: Day
+    @Presents var alert: AlertState<Action.Alert>?
 
     init() {
       @Dependency(\.calendar) var calendar
@@ -31,10 +32,12 @@ struct TodayFeature {
   enum Action: ViewAction, Equatable {
     case view(View)
     case delegate(Delegate)
+    case alert(PresentationAction<Alert>)
 
     enum View: Equatable {
       case onAppear
       case didTapAdd
+      case didTapDelete(Poem.ID)
       case didTapPoem(Poem.ID)
       case didTapRevisit
       case didTapSettings
@@ -44,6 +47,10 @@ struct TodayFeature {
       case didTapAdd
       case didTapSettings
       case didSelectPoem(Poem.ID)
+    }
+
+    enum Alert: Equatable {
+      case didConfirmDelete(Poem.ID)
     }
   }
 
@@ -59,6 +66,11 @@ struct TodayFeature {
       case .view(.didTapAdd):
         return .send(.delegate(.didTapAdd))
 
+      case .view(.didTapDelete(let id)):
+        guard let poem = state.poems[id: id] else { return .none }
+        state.alert = .delete(poem)
+        return .none
+
       case .view(.didTapPoem(let id)):
         return .send(.delegate(.didSelectPoem(id)))
 
@@ -69,9 +81,31 @@ struct TodayFeature {
       case .view(.didTapSettings):
         return .send(.delegate(.didTapSettings))
 
-      case .delegate:
+      case .alert(.presented(.didConfirmDelete(let id))):
+        state.$poems.withLock { _ = $0.remove(id: id) }
+        return .none
+
+      case .alert, .delegate:
         return .none
       }
+    }
+    .ifLet(\.$alert, action: \.alert)
+  }
+}
+
+extension AlertState where Action == TodayFeature.Action.Alert {
+  static func delete(_ poem: Poem) -> Self {
+    AlertState {
+      TextState("Delete “\(poem.displayTitle)”?")
+    } actions: {
+      ButtonState(role: .destructive, action: .didConfirmDelete(poem.id)) {
+        TextState("Delete")
+      }
+      ButtonState(role: .cancel) {
+        TextState("Cancel")
+      }
+    } message: {
+      TextState("Its progress goes too.")
     }
   }
 }
