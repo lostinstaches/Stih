@@ -80,6 +80,20 @@ struct ProgressTests {
     #expect(poem.progress.due == Self.today.adding(days: 1))
   }
 
+  @Test(arguments: [Recall.knewIt, .almost])
+  func `knew it or almost forgives half a miss on every hidden word not opened`(answer: Recall) throws {
+    // given
+    let hope = Poem.Word.ID(line: 0, index: 0)
+    let that = Poem.Word.ID(line: 1, index: 0)
+    var poem = try Self.makePoem(mastery: .new, level: .few, misses: [hope: 0.5, that: 1])
+
+    // when
+    _ = poem.revisit(answer: answer, level: .few, hidden: Self.openings, opened: [that], today: Self.today)
+
+    // then
+    #expect(poem.progress.misses == [that: 2])
+  }
+
   @Test
   func `practising before the due date records the revisit as not due`() throws {
     // given

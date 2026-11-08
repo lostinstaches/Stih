@@ -136,7 +136,7 @@ extension Poem {
     for id in opened.intersection(hidden) {
       self.progress.misses[id, default: 0] += 1
     }
-    if case .knewIt = verdict {
+    if answer != .forgot {
       for id in hidden.subtracting(opened) {
         let misses = max(0, self.progress.misses[id, default: 0] - Self.missForgivenPerCleanRecall)
         self.progress.misses[id] = misses > 0 ? misses : nil
