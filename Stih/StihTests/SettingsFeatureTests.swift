@@ -40,25 +40,21 @@ struct SettingsFeatureTests {
   }
 
   @Test(arguments: [true, false])
-  func `a reminder time is kept and scheduled with the fading line only when notifications are allowed`(isAllowed: Bool) async throws {
+  func `a reminder time is kept only when notifications are allowed, otherwise Settings says they are off`(isAllowed: Bool) async throws {
     // given
-    let fading = try Self.makePoem(id: 1, text: "Hope is the thing with feathers", mastery: .byHeart, due: 9_500)
-    let waiting = try Self.makePoem(id: 2, text: "Some say the world will end in fire", mastery: .new, due: 9_490)
-    let scheduled = LockIsolated<[String]>([])
     let store = Self.makeStore {
       $0.notificationService.requestAuthorization = { isAllowed }
-      $0.notificationService.scheduleDailyReminder = { time, body in scheduled.withValue { $0.append("\(time.clock) \(body)") } }
     }
     store.exhaustivity = .off
-    store.state.$poems.withLock { $0 = [waiting, fading] }
 
     // when
     await store.send(.view(.didSelectReminder(.lunch)))
     await store.finish()
+    await store.skipReceivedActions()
 
     // then
     #expect(store.state.reminder == (isAllowed ? .lunch : nil))
-    #expect(scheduled.value == (isAllowed ? ["13:00 Hope is the thing with feathers"] : []))
+    #expect(store.state.reminderRow == (isAllowed ? .expanded : .notificationsOff))
   }
 }
 
@@ -75,18 +71,5 @@ extension SettingsFeatureTests {
       $0.defaultFileStorage = .inMemory
       dependencies(&$0)
     }
-  }
-
-  static func makePoem(id: Int, text: String, mastery: Mastery, due: Int) throws -> Poem {
-    try #require(
-      Poem(
-        id: Poem.ID(rawValue: UUID(id)),
-        title: nil,
-        author: nil,
-        text: text,
-        createdAt: Date(timeIntervalSince1970: 0),
-        progress: Poem.Progress(mastery: mastery, level: .few, due: Day(rawValue: due), lastRevisit: nil, misses: [:])
-      )
-    )
   }
 }

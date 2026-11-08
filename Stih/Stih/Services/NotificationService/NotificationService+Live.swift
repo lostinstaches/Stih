@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import UIKit
 import UserNotifications
 
 extension NotificationService {
@@ -12,25 +13,28 @@ extension NotificationService {
       requestAuthorization: {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
       },
-      scheduleDailyReminder: { time, body in
+      scheduleReminder: { notification in
         let content = UNMutableNotificationContent()
-        content.body = body
+        content.body = notification.body
         content.sound = .default
-        var components = DateComponents()
-        components.hour = time.hour
-        components.minute = time.minute
         let request = UNNotificationRequest(
-          identifier: Self.dailyReminderID,
+          identifier: Self.reminderID,
           content: content,
-          trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+          trigger: UNCalendarNotificationTrigger(dateMatching: notification.date, repeats: false)
         )
         try? await UNUserNotificationCenter.current().add(request)
       },
-      cancelDailyReminder: {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.dailyReminderID])
+      cancelReminder: {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.reminderID])
+      },
+      openSettings: {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        await MainActor.run {
+          UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
       }
     )
   }
 
-  private static let dailyReminderID = "daily-reminder"
+  private static let reminderID = "daily-reminder"
 }

@@ -9,8 +9,9 @@ extension NotificationService {
   static var test: Self {
     Self(
       requestAuthorization: { false },
-      scheduleDailyReminder: { _, _ in },
-      cancelDailyReminder: {}
+      scheduleReminder: { _ in },
+      cancelReminder: {},
+      openSettings: {}
     )
   }
 }

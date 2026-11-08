@@ -82,16 +82,22 @@ struct AppFlow {
       switch action {
       case .view(.didBecomeActive):
         state.today.today = Day(self.now, calendar: self.calendar)
-        return .run { [dayChangeService = self.dayChangeService] send in
-          for await _ in dayChangeService.dayChanges() {
-            await send(.handleDayChange)
+        return .merge(
+          self.rescheduleReminder(state),
+          .run { [dayChangeService = self.dayChangeService] send in
+            for await _ in dayChangeService.dayChanges() {
+              await send(.handleDayChange)
+            }
           }
-        }
-        .cancellable(id: CancelID.dayChanges, cancelInFlight: true)
+          .cancellable(id: CancelID.dayChanges, cancelInFlight: true)
+        )
 
       case .handleDayChange:
         state.today.today = Day(self.now, calendar: self.calendar)
-        return .none
+        return self.rescheduleReminder(state)
+
+      case .today(.alert(.presented(.didConfirmDelete))):
+        return self.rescheduleReminder(state)
 
       case .today(.delegate(.didTapAdd)):
         state.destination = .studio(StudioFeature.State())
@@ -128,16 +134,11 @@ struct AppFlow {
 
       case .path(.element(id: _, action: .revisit(.delegate(.didFinish)))):
         state.path.removeAll()
-        if let time = state.reminder {
-          let body = state.today.poems.reminderBody(today: Day(self.now, calendar: self.calendar))
-          return .run { [notificationService = self.notificationService] _ in
-            await notificationService.scheduleDailyReminder(time, body)
-          }
+        if state.reminder == nil, !state.hasSeenReminderPrompt {
+          state.$hasSeenReminderPrompt.withLock { $0 = true }
+          state.destination = .reminderPrompt(ReminderPromptFeature.State())
         }
-        guard !state.hasSeenReminderPrompt else { return .none }
-        state.$hasSeenReminderPrompt.withLock { $0 = true }
-        state.destination = .reminderPrompt(ReminderPromptFeature.State())
-        return .none
+        return self.rescheduleReminder(state)
 
       case .today, .path, .destination:
         return .none
@@ -145,6 +146,29 @@ struct AppFlow {
     }
     .forEach(\.path, action: \.path)
     .ifLet(\.$destination, action: \.destination)
+    .onChange(of: \.reminder) { _, reminder in
+      Reduce { state, _ in
+        if reminder != nil {
+          state.$hasSeenReminderPrompt.withLock { $0 = true }
+        }
+        return self.rescheduleReminder(state)
+      }
+    }
+  }
+
+  // MARK: - Reminder
+
+  private func rescheduleReminder(_ state: State) -> Effect<Action> {
+    let notification = state.reminder.flatMap {
+      state.today.poems.reminderNotification(at: $0, now: self.now, calendar: self.calendar, perDay: state.today.poemsPerDay)
+    }
+    return .run { [notificationService = self.notificationService] _ in
+      if let notification {
+        await notificationService.scheduleReminder(notification)
+      } else {
+        await notificationService.cancelReminder()
+      }
+    }
   }
 }
 

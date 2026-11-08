@@ -20,11 +20,17 @@ struct SettingsFeature {
     @Shared(.poems) var poems
     @Shared(.poemsPerDay) var poemsPerDay
     @Shared(.reminder) var reminder
-    var isReminderExpanded: Bool
+    var reminderRow: ReminderRow
     @Presents var destination: Destination.State?
 
     init() {
-      self.isReminderExpanded = false
+      self.reminderRow = .collapsed
+    }
+
+    enum ReminderRow: Equatable {
+      case collapsed
+      case expanded
+      case notificationsOff
     }
   }
 
@@ -48,6 +54,7 @@ struct SettingsFeature {
     case delegate(Delegate)
     case destination(PresentationAction<Destination.Action>)
     case handleReminderAuthorized(ReminderTime)
+    case handleReminderDenied
 
     enum View: Equatable {
       case didTapDone
@@ -55,6 +62,7 @@ struct SettingsFeature {
       case didTapFewer
       case didTapHowItWorks
       case didTapMore
+      case didTapOpenSettings
       case didTapPrivacy
       case didTapReminder
       case didTapReset
@@ -95,12 +103,17 @@ struct SettingsFeature {
         state.$poemsPerDay.withLock { $0 = more }
         return .none
 
+      case .view(.didTapOpenSettings):
+        return .run { [notificationService = self.notificationService] _ in
+          await notificationService.openSettings()
+        }
+
       case .view(.didTapPrivacy):
         state.destination = .privacy
         return .none
 
       case .view(.didTapReminder):
-        state.isReminderExpanded.toggle()
+        state.reminderRow = state.reminderRow == .collapsed ? .expanded : .collapsed
         return .none
 
       case .view(.didTapReset):
@@ -109,22 +122,21 @@ struct SettingsFeature {
 
       case .view(.didTapTurnOffReminder):
         state.$reminder.withLock { $0 = nil }
-        return .run { [notificationService = self.notificationService] _ in
-          await notificationService.cancelDailyReminder()
-        }
+        return .none
 
       case .view(.didSelectReminder(let time)):
         return .run { [notificationService = self.notificationService] send in
-          guard await notificationService.requestAuthorization() else { return }
-          await send(.handleReminderAuthorized(time))
+          await send(notificationService.requestAuthorization() ? .handleReminderAuthorized(time) : .handleReminderDenied)
         }
 
       case .handleReminderAuthorized(let time):
         state.$reminder.withLock { $0 = time }
-        let body = state.poems.reminderBody(today: Day(self.now, calendar: self.calendar))
-        return .run { [notificationService = self.notificationService] _ in
-          await notificationService.scheduleDailyReminder(time, body)
-        }
+        state.reminderRow = .expanded
+        return .none
+
+      case .handleReminderDenied:
+        state.reminderRow = .notificationsOff
+        return .none
 
       case .destination(.presented(.alert(.didConfirmReset))):
         let today = Day(self.now, calendar: self.calendar)

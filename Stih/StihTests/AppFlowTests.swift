@@ -34,6 +34,7 @@ struct AppFlowTests {
 
     // when
     await store.send(.path(.element(id: revisitID, action: .revisit(.delegate(.didFinish)))))
+    #expect(store.state.destination?.reminderPrompt != nil)
     await store.send(.destination(.presented(.reminderPrompt(.view(.didTapNotNow)))))
     await store.skipReceivedActions()
     await store.send(.today(.delegate(.didSelectPoem(Poem.ID(rawValue: UUID(0))))))
@@ -43,6 +44,56 @@ struct AppFlowTests {
     // then
     #expect(store.state.destination == nil)
     #expect(store.state.hasSeenReminderPrompt)
+  }
+
+  @Test
+  func `the reminder prompt never appears once reminders were set and turned off`() async throws {
+    // given
+    let poem = try Self.makePoem(id: 0, due: Day(rawValue: 9_510))
+    let store = Self.makeStore(poems: [poem], calendar: Day.utc, now: Date(timeIntervalSince1970: 1_800_000_000))
+    store.exhaustivity = .off
+    store.dependencies.notificationService.requestAuthorization = { true }
+    await store.send(.today(.delegate(.didTapSettings)))
+    await store.send(.destination(.presented(.settings(.view(.didSelectReminder(.morning))))))
+    await store.receive(\.destination.presented.settings.handleReminderAuthorized)
+    await store.send(.destination(.presented(.settings(.view(.didTapTurnOffReminder)))))
+    await store.send(.destination(.presented(.settings(.view(.didTapDone)))))
+    await store.skipReceivedActions()
+    await store.send(.today(.delegate(.didSelectPoem(poem.id))))
+    let revisitID = try #require(store.state.path.ids.last)
+
+    // when
+    await store.send(.path(.element(id: revisitID, action: .revisit(.delegate(.didFinish)))))
+
+    // then
+    #expect(store.state.destination == nil)
+  }
+
+  @Test
+  func `finishing a revisit with a reminder set schedules the next one instead of prompting`() async throws {
+    // given
+    let hope = try Self.makePoem(id: 0, due: Day(rawValue: 9_510))
+    let scheduled = LockIsolated<[ReminderNotification]>([])
+    let store = Self.makeStore(poems: [hope], calendar: Day.utc, now: Date(timeIntervalSince1970: 1_800_000_000))
+    store.exhaustivity = .off
+    store.dependencies.notificationService.requestAuthorization = { true }
+    store.dependencies.notificationService.scheduleReminder = { notification in scheduled.withValue { $0.append(notification) } }
+    await store.send(.today(.delegate(.didTapSettings)))
+    await store.send(.destination(.presented(.settings(.view(.didSelectReminder(.morning))))))
+    await store.send(.destination(.presented(.settings(.view(.didTapDone)))))
+    await store.skipReceivedActions()
+    await store.send(.today(.delegate(.didSelectPoem(hope.id))))
+    await store.send(.path(.element(id: try #require(store.state.path.ids.last), action: .revisit(.view(.didTapReveal)))))
+    await store.send(.path(.element(id: try #require(store.state.path.ids.last), action: .revisit(.view(.didTapRecall(.almost))))))
+    let revisitID = try #require(store.state.path.ids.last)
+
+    // when
+    await store.send(.path(.element(id: revisitID, action: .revisit(.delegate(.didFinish)))))
+    await store.finish()
+
+    // then
+    #expect(store.state.destination == nil)
+    #expect(scheduled.value.map(\.date.day) == [15, 16])
   }
 
   @Test
@@ -73,9 +124,11 @@ extension AppFlowTests {
       AppFlow()
     } withDependencies: {
       $0.calendar = calendar
+      $0.continuousClock = TestClock()
       $0.date.now = now
       $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
       $0.defaultFileStorage = .inMemory
+      $0.withRandomNumberGenerator = WithRandomNumberGenerator(ZeroGenerator())
     }
     store.state.today.$poems.withLock { $0 = IdentifiedArray(uniqueElements: poems) }
     return store
@@ -123,7 +176,7 @@ extension AppFlowTests {
       $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
       $0.defaultFileStorage = .inMemory
       $0.uuid = .incrementing
-      $0.withRandomNumberGenerator = WithRandomNumberGenerator(SystemRandomNumberGenerator())
+      $0.withRandomNumberGenerator = WithRandomNumberGenerator(ZeroGenerator())
     }
   }
 }

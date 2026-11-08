@@ -8,15 +8,12 @@ import Foundation
 
 @Reducer
 struct ReminderPromptFeature {
-  @Dependency(\.calendar) var calendar
-  @Dependency(\.date.now) var now
   @Dependency(\.notificationService) var notificationService
 
   // MARK: - State
 
   @ObservableState
   struct State: Equatable {
-    @SharedReader(.poems) var poems
     @Shared(.reminder) var reminder
     var time: ReminderTime
 
@@ -61,14 +58,11 @@ struct ReminderPromptFeature {
         return .none
 
       case .handleAuthorization(let isAuthorized):
-        guard isAuthorized else { return .send(.delegate(.didFinish)) }
-        let time = state.time
-        let body = state.poems.reminderBody(today: Day(self.now, calendar: self.calendar))
-        state.$reminder.withLock { $0 = time }
-        return .run { [notificationService = self.notificationService] send in
-          await notificationService.scheduleDailyReminder(time, body)
-          await send(.delegate(.didFinish))
+        if isAuthorized {
+          let time = state.time
+          state.$reminder.withLock { $0 = time }
         }
+        return .send(.delegate(.didFinish))
 
       case .delegate:
         return .none

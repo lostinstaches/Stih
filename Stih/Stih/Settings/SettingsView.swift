@@ -82,16 +82,16 @@ struct SettingsView: View {
 
           Text(self.store.reminder?.clock ?? "Off")
             .font(.oswald(.regular, size: Constants.valueSize, relativeTo: .body))
-            .foregroundStyle(self.store.isReminderExpanded ? StihColor.red : StihColor.ink)
+            .foregroundStyle(self.store.reminderRow == .collapsed ? StihColor.ink : StihColor.red)
         }
         .frame(minHeight: Constants.rowHeight)
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
       .accessibilityValue(self.store.reminder?.clock ?? "Off")
-      .accessibilityHint(self.store.isReminderExpanded ? "Collapses the reminder times" : "Shows the reminder times")
+      .accessibilityHint(self.store.reminderRow == .collapsed ? "Shows the reminder times" : "Collapses the reminder times")
 
-      if self.store.isReminderExpanded {
+      if self.store.reminderRow != .collapsed {
         VStack(alignment: .leading, spacing: 0) {
           FixedHeightSpacer(Constants.expandedTopGap)
 
@@ -102,7 +102,20 @@ struct SettingsView: View {
             didSelect: { send(.didSelectReminder($0)) }
           )
 
-          if self.store.reminder != nil {
+          if self.store.reminderRow == .notificationsOff {
+            FixedHeightSpacer(Constants.expandedGap)
+
+            Text("Notifications are off for Stih in iOS Settings")
+              .font(.literata(.regular, size: Constants.noticeSize, relativeTo: .footnote))
+              .foregroundStyle(StihColor.mutedStrong)
+              .fixedSize(horizontal: false, vertical: true)
+
+            Button("Open Settings") { send(.didTapOpenSettings) }
+              .font(.oswald(.regular, size: Constants.actionSize, relativeTo: .body))
+              .foregroundStyle(StihColor.red)
+              .frame(minHeight: Constants.minTapSize)
+              .buttonStyle(.plain)
+          } else if self.store.reminder != nil {
             FixedHeightSpacer(Constants.expandedGap)
 
             Button("Turn off reminders") { send(.didTapTurnOffReminder) }
@@ -201,6 +214,7 @@ struct SettingsView: View {
     static let rowHeight: CGFloat = 52
     static let valueSize: CGFloat = 16
     static let actionSize: CGFloat = 15
+    static let noticeSize: CGFloat = 15
     static let minTapSize: CGFloat = 44
     static let chevronSize: CGFloat = 13
     static let dividerHeight: CGFloat = 1

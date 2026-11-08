@@ -9,8 +9,9 @@ import Foundation
 @DependencyClient
 struct NotificationService: Sendable {
   var requestAuthorization: @Sendable () async -> Bool = { false }
-  var scheduleDailyReminder: @Sendable (_ time: ReminderTime, _ body: String) async -> Void
-  var cancelDailyReminder: @Sendable () async -> Void
+  var scheduleReminder: @Sendable (_ notification: ReminderNotification) async -> Void
+  var cancelReminder: @Sendable () async -> Void
+  var openSettings: @Sendable () async -> Void
 }
 
 extension DependencyValues {

@@ -21,4 +21,8 @@ extension Collection where Element == Poem {
       .prefix(Swift.max(0, perDay.rawValue - revisitedToday))
       .map(\.element)
   }
+
+  func nextRevisit(after today: Day) -> Day? {
+    self.map { Swift.max($0.progress.due, today.adding(days: 1)) }.min()
+  }
 }
