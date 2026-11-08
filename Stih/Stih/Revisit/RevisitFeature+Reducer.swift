@@ -78,8 +78,8 @@ struct RevisitFeature {
     Reduce { state, action in
       switch action {
       case .view(.didTapBack):
-        guard case .answered(let answer) = state.stage else { return .send(.delegate(.didClose)) }
-        return .merge(.cancel(id: CancelID.undo), self.commit(answer, state: &state))
+        guard state.isAnswered else { return .send(.delegate(.didClose)) }
+        return .merge(.cancel(id: CancelID.undo), .send(.delegate(.didFinish)))
 
       case .view(.didTapFromTop):
         state.cursor = 0
@@ -110,8 +110,8 @@ struct RevisitFeature {
         }
 
       case .view(.didTapRecall(let recall)):
-        guard state.stage == .checking else { return .none }
-        var poem = state.poem
+        guard state.stage == .checking, let previous = state.poems[id: state.poem.id] else { return .none }
+        var poem = previous
         let verdict = poem.revisit(
           answer: recall,
           level: state.level,
@@ -119,7 +119,8 @@ struct RevisitFeature {
           opened: state.opened,
           today: Day(self.now, calendar: self.calendar)
         )
-        state.stage = .answered(State.Answer(verdict: verdict, poem: poem))
+        state.$poems.withLock { $0[id: poem.id] = poem }
+        state.stage = .answered(State.Answer(verdict: verdict, previous: previous))
         return .merge(
           self.pause(&state),
           .run { [clock = self.clock] send in
@@ -135,7 +136,8 @@ struct RevisitFeature {
         return .none
 
       case .view(.didTapUndo):
-        guard case .answered = state.stage else { return .none }
+        guard case .answered(let answer) = state.stage else { return .none }
+        state.$poems.withLock { $0[id: answer.previous.id] = answer.previous }
         state.stage = .checking
         return .cancel(id: CancelID.undo)
 
@@ -157,8 +159,8 @@ struct RevisitFeature {
         return self.pause(&state)
 
       case .handleUndoExpired:
-        guard case .answered(let answer) = state.stage else { return .none }
-        return self.commit(answer, state: &state)
+        guard state.isAnswered else { return .none }
+        return .send(.delegate(.didFinish))
 
       case .delegate:
         return .none
@@ -171,10 +173,5 @@ struct RevisitFeature {
   private func pause(_ state: inout State) -> Effect<Action> {
     state.playback = .paused
     return .cancel(id: CancelID.timer)
-  }
-
-  private func commit(_ answer: State.Answer, state: inout State) -> Effect<Action> {
-    state.$poems.withLock { $0[id: answer.poem.id] = answer.poem }
-    return .send(.delegate(.didFinish))
   }
 }

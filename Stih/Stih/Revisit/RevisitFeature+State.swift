@@ -19,7 +19,7 @@ extension RevisitFeature.State {
 
   struct Answer: Equatable {
     let verdict: Verdict
-    let poem: Poem
+    let previous: Poem
   }
 
   var isAnswered: Bool {

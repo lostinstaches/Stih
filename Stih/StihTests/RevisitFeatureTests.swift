@@ -32,7 +32,7 @@ struct RevisitFeatureTests {
   }
 
   @Test
-  func `an answer is saved only once the undo window has passed`() async throws {
+  func `an answer is saved the moment it is tapped and the screen closes after the undo window`() async throws {
     // given
     let clock = TestClock()
     let store = try Self.makeStore(text: HiddenWordsTests.dickinsonFirstStanza, clock: clock)
@@ -44,13 +44,28 @@ struct RevisitFeatureTests {
 
     // when
     await store.send(.view(.didTapRecall(.forgot)))
-    await clock.advance(by: .seconds(3))
-    #expect(store.state.poems[0].progress.lastRevisit == nil)
-    await clock.advance(by: .seconds(1))
+
+    // then
+    #expect(store.state.poems[0].progress.lastRevisit == Day(rawValue: 9_510))
+    #expect(store.state.poems[0].progress.due == Day(rawValue: 9_511))
+    await clock.advance(by: .seconds(4))
+    await store.receive(.delegate(.didFinish))
+  }
+
+  @Test
+  func `going back after answering finishes at once and keeps the answer`() async throws {
+    // given
+    let clock = TestClock()
+    let store = try Self.makeStore(text: HiddenWordsTests.dickinsonFirstStanza, clock: clock)
+    store.exhaustivity = .off
+    await store.send(.view(.didTapReveal))
+    await store.send(.view(.didTapRecall(.almost)))
+
+    // when
+    await store.send(.view(.didTapBack))
 
     // then
     await store.receive(.delegate(.didFinish))
-    #expect(store.state.poems[0].progress.lastRevisit == Day(rawValue: 9_510))
     #expect(store.state.poems[0].progress.due == Day(rawValue: 9_511))
   }
 
