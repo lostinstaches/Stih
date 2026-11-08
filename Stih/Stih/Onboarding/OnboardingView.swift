@@ -45,10 +45,7 @@ struct OnboardingView: View {
     HStack(spacing: 0) {
       switch self.store.page {
       case .why:
-        Image("Mark")
-          .resizable()
-          .frame(width: Constants.markSize, height: Constants.markSize)
-          .accessibilityLabel("Stih")
+        EmptyView()
 
       case .how, .poems:
         Button { send(.didTapBack, animation: .default) } label: {
@@ -216,7 +213,6 @@ struct OnboardingView: View {
     static let screenInset: CGFloat = 24
     static let bottomInset: CGFloat = 12
     static let minTapSize: CGFloat = 44
-    static let markSize: CGFloat = 36
     static let chevronSize: CGFloat = 20
     static let actionSize: CGFloat = 17
     static let barToHeadline: CGFloat = 72
