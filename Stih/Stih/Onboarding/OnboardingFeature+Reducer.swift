@@ -9,6 +9,7 @@ import Foundation
 @Reducer
 struct OnboardingFeature {
   @Dependency(\.calendar) var calendar
+  @Dependency(\.continuousClock) var clock
   @Dependency(\.date.now) var now
 
   // MARK: - State
@@ -35,6 +36,7 @@ struct OnboardingFeature {
     case view(View)
     case delegate(Delegate)
     case studio(PresentationAction<StudioFeature.Action>)
+    case handleRevealSettled
 
     enum View: Equatable {
       case didTapBack
@@ -70,10 +72,22 @@ struct OnboardingFeature {
 
       case .view(.didTapNext):
         switch state.page {
-        case .why: state.page = .how
+        case .why(.hidden):
+          state.page = .why(.revealed)
+          return .run { [clock = self.clock] send in
+            try await clock.sleep(for: .seconds(1.1))
+            await send(.handleRevealSettled, animation: .default)
+          }
+          .cancellable(id: CancelID.revealSettle, cancelInFlight: true)
+        case .why(.revealed): state.page = .how
         case .how: state.page = .poems
         case .poems: return .none
         }
+        return .none
+
+      case .handleRevealSettled:
+        guard state.page == .why(.revealed) else { return .none }
+        state.page = .how
         return .none
 
       case .view(.didTapPasteOwn):
@@ -116,5 +130,9 @@ struct OnboardingFeature {
     .ifLet(\.$studio, action: \.studio) {
       StudioFeature()
     }
+  }
+
+  private enum CancelID {
+    case revealSettle
   }
 }

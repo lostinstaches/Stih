@@ -112,7 +112,7 @@ struct OnboardingView: View {
 
       Spacer(minLength: Constants.contentToButton)
 
-      Button("How it works") { send(.didTapNext, animation: .default) }
+      Button(headline == .hidden ? "Reveal" : "How it works") { send(.didTapNext, animation: .default) }
         .buttonStyle(BlockButtonStyle(kind: .ink))
     }
   }

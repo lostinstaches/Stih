@@ -10,7 +10,7 @@ struct OnboardingFeatureTests {
   @Test
   func `starting adds the picked starters as new poems due today and never shows onboarding again`() async throws {
     // given
-    let store = Self.makeStore()
+    let store = Self.makeStore(clock: TestClock())
     store.exhaustivity = .off
     await store.send(.view(.didTapStarter(UUID(1))))
     await store.send(.view(.didTapStarter(UUID(2))))
@@ -28,7 +28,7 @@ struct OnboardingFeatureTests {
   @Test
   func `skipping adds no poems and never shows onboarding again`() async throws {
     // given
-    let store = Self.makeStore()
+    let store = Self.makeStore(clock: TestClock())
     store.exhaustivity = .off
 
     // when
@@ -38,6 +38,24 @@ struct OnboardingFeatureTests {
     await store.receive(.delegate(.didFinish))
     #expect(store.state.poems.isEmpty)
     #expect(store.state.hasSeenOnboarding)
+  }
+
+  @Test
+  func `the next button first reveals the hidden word, then moves on by itself`() async throws {
+    // given
+    let clock = TestClock()
+    let store = Self.makeStore(clock: clock)
+
+    // when
+    await store.send(.view(.didTapNext)) {
+      $0.page = .why(.revealed)
+    }
+
+    // then
+    await clock.advance(by: .seconds(1.1))
+    await store.receive(.handleRevealSettled) {
+      $0.page = .how
+    }
   }
 
   @Test
@@ -54,11 +72,12 @@ struct OnboardingFeatureTests {
 // MARK: - Helpers
 
 extension OnboardingFeatureTests {
-  static func makeStore() -> TestStoreOf<OnboardingFeature> {
+  static func makeStore(clock: TestClock<Duration>) -> TestStoreOf<OnboardingFeature> {
     TestStore(initialState: OnboardingFeature.State(starters: Self.starters)) {
       OnboardingFeature()
     } withDependencies: {
       $0.calendar = Day.utc
+      $0.continuousClock = clock
       $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
       $0.defaultAppStorage = UserDefaults(suiteName: UUID().uuidString) ?? .standard
       $0.defaultFileStorage = .inMemory
