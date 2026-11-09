@@ -13,6 +13,7 @@ struct RevisitWordView: View {
   let revealOrder: Int
   let didTapHidden: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var size = CGSize.zero
 
   var body: some View {
     Text(self.word.text)
@@ -27,15 +28,28 @@ struct RevisitWordView: View {
           .scaleEffect(x: self.isMasked ? 1 : 0, y: 1, anchor: .trailing)
           .animation(self.animation(Constants.wipe, after: 0), value: self.isMasked)
       }
+      .onGeometryChange(for: CGSize.self) { $0.size } action: { self.size = $0 }
+      .padding(.horizontal, self.horizontalOutset)
+      .padding(.vertical, self.verticalOutset)
       .contentShape(Rectangle())
       .onTapGesture {
         if self.isMasked {
           self.didTapHidden()
         }
       }
+      .padding(.horizontal, -self.horizontalOutset)
+      .padding(.vertical, -self.verticalOutset)
       .accessibilityLabel(self.isMasked ? "Hidden word" : self.word.text)
       .accessibilityHint(self.isMasked ? "Shows this word" : "")
       .accessibilityAddTraits(self.isMasked ? .isButton : [])
+  }
+
+  private var horizontalOutset: CGFloat {
+    max(Constants.minOutset, (Constants.minTapSize - self.size.width) / 2)
+  }
+
+  private var verticalOutset: CGFloat {
+    max(0, (Constants.minTapSize - self.size.height) / 2)
   }
 
   private func animation(_ animation: Animation, after delay: Double) -> Animation? {
@@ -51,5 +65,7 @@ struct RevisitWordView: View {
     static let inkDelay: Double = 0.22
     static let stagger: Double = 0.07
     static let maxStaggeredWords = 12
+    static let minTapSize: CGFloat = 44
+    static let minOutset: CGFloat = 4
   }
 }
