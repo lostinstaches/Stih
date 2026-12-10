@@ -8,9 +8,9 @@ Poems slip away when we stop saying them. Stih keeps them.
   <img src="docs/review.png" width="250" alt="Reviewing a poem: knew it, almost, forgot">
 </p>
 
-Each day a few poems come back with the words that matter missing, like the first word of a stanza.
-Say them aloud, then check: knew it, almost, or forgot. A spaced-repetition schedule decides when
-each poem returns. A calm reading screen lights the poem line by line, and one gentle reminder a day
+Each day one of your poems comes back with the words that matter missing, like the first word of a
+stanza. Say it aloud, then check: knew it, almost, or forgot. A spaced-repetition schedule decides
+when each poem returns. A calm reading screen lights the poem line by line, and one gentle reminder a day
 arrives at the time you choose. No account, no ads; your poems stay on your phone.
 
 [Download on the App Store](https://apps.apple.com/us/app/stih-poems-by-heart/id6741058540)
